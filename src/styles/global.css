@@ -123,3 +123,22 @@ button, input, textarea, select { font: inherit; }
   .finding-row { align-items: flex-start; flex-wrap: wrap; }
   .finding-row select { margin-left: auto; }
 }
+
+
+.settings-panel { margin-top: 14px; padding: 20px; }
+.settings-panel > h3 { font-size: 14px; }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.panel-heading > div { display: flex; align-items: center; gap: 9px; color: var(--info); }
+.panel-heading h3 { color: var(--tx); font-size: 14px; }
+.inline-form { display: flex; gap: 9px; margin-bottom: 12px; }
+.inline-form input { flex: 1; min-width: 0; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; color: var(--tx); background: var(--s2); font-size: 12px; }
+.settings-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.settings-row > span { display: grid; gap: 4px; min-width: 0; }
+.settings-row strong { overflow-wrap: anywhere; font-size: 12px; }
+.settings-row small { color: var(--mu); font-size: 10px; }
+.row-actions { display: flex; align-items: center; gap: 9px; }
+.toggle-line { display: inline-flex; align-items: center; gap: 6px; color: var(--mu); font-size: 10px; }
+.toggle-line input { accent-color: var(--info); }
+.one-time-secret { display: grid; gap: 8px; margin: 12px 0; padding: 13px; border: 1px solid var(--info); border-radius: 8px; background: var(--s2); }
+.one-time-secret strong { color: var(--info); font-size: 11px; }
+.one-time-secret code { overflow-wrap: anywhere; color: var(--tx); font-size: 11px; }
