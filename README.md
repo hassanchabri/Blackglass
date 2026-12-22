@@ -1,39 +1,37 @@
 # BLACKGLASS
 
-BLACKGLASS is a security assessment workspace designed to help authorised security professionals organise testing activities, review findings and document results.
+BLACKGLASS is a security assessment workspace for organising authorised testing, reconnaissance, findings and reports.
 
-## Product areas
+The application is being developed with a modular React and TypeScript frontend. Existing Supabase services and account data are being retained while the interface is migrated and verified feature by feature.
 
-- **Assessment workspace** — manage security assessment activity from a central interface.
-- **Reconnaissance** — organise information gathered during authorised assessments.
-- **Findings and reports** — review observations and maintain assessment records.
-- **Scheduling** — organise recurring assessment work.
-- **Account management** — manage access to the application.
-- **Administration** — provide controlled application-management functions for authorised administrators.
+## Development
 
-Features available to an account depend on its permissions and the services enabled for the application.
+Use Node.js 20 or newer.
 
-## Design principles
+```bash
+npm install
+```
 
-BLACKGLASS uses a restrained dark interface with an optional light theme. The visual language is built around clear hierarchy, readable technical information and consistent status indicators.
+Create a local `.env` file using `.env.example` as a reference, then provide the Supabase project URL and public publishable key. Never place a service-role key, payment secret or other server credential in a browser environment variable.
 
-Changes to the interface should preserve the established visual identity and remain usable on both desktop and mobile screens.
+Start the development server:
+
+```bash
+npm run dev
+```
+
+Run the checks:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+```
 
 ## Responsible use
 
-BLACKGLASS is intended for systems that the operator owns or is explicitly authorised to assess. Users are responsible for respecting assessment scope, service rules and applicable laws. A confirmation in the interface does not grant permission to test a system.
+Use BLACKGLASS only for systems you own or have explicit permission to assess. Follow the agreed scope and applicable laws. A confirmation in the interface does not grant permission to test a system.
 
 ## Project status
 
-BLACKGLASS is under active development. Features and workflows may change as the application is improved.
-
-## Contributing
-
-Before proposing a change:
-
-1. Review the existing behaviour and visual conventions.
-2. Keep changes focused and avoid duplicating existing functionality.
-3. Validate affected user flows before submitting the change.
-4. Do not commit credentials, access tokens, private keys, customer data or other sensitive information.
-
-For security-sensitive issues, do not publish exploit details or private user data in a public issue. Contact the project maintainer through an appropriate private channel.
+The migration is in progress. The modern application is available through the dedicated development entry point while the existing application remains available until replacement workflows have been tested.
