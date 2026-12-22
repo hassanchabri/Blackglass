@@ -23,10 +23,10 @@ export default function AppShell() {
   return (
     <div className="application">
       <aside className="sidebar">
-        <a className="brand" href="/" aria-label="BLACKGLASS home">
+        <NavLink className="brand" to="/" aria-label="BLACKGLASS home">
           <span className="brand-mark"><Activity size={18} /></span>
           <span><strong>BLACKGLASS</strong><small>SECURITY WORKSPACE</small></span>
-        </a>
+        </NavLink>
         <p className="nav-caption">WORKSPACE</p>
         <nav className="primary-nav" aria-label="Main navigation">
           {navigation.map(({ to, label, icon: Icon, end }) => (
