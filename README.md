@@ -94,7 +94,8 @@ The browser application uses the Supabase project's public anon key. A public an
 - Keep authorization checks on the server. A checkbox in the interface is a user confirmation, not a security boundary.
 - Restrict administrative operations to authorised accounts.
 - Configure allowed application origins and authentication redirect URLs for the deployed domain.
-- Replace any sample contact details or old deployment URLs in the application configuration before launch.
+- Keep account and admin navigation on the same deployment by using the relative page paths in the application configuration.
+- Add an official support email and registered business address only when those details are confirmed.
 - Review database policies and Edge Function permissions before making the service public.
 
 ## Responsible use
