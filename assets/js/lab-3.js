@@ -5,7 +5,7 @@
 const CONFIG = {
   SUPABASE_URL: 'https://kvnzcqtkkguuftrirsew.supabase.co',
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2bnpjcXRra2d1dWZ0cmlyc2V3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2Mzk5MTAsImV4cCI6MjEwNzIxNTkxMH0.vN5ELoWxAtAGDN_4qIPQaQ8mmv4h_G4e5EF4_7MbFt0',
-  ACCESS_APP_URL: 'https://hassanchabri.github.io/Nel/',   // BLACKGLASS — where to send users to sign in / buy credits
+  ACCESS_APP_URL: './index.html',
 };
 
 const $ = (s, r = document) => r.querySelector(s);
