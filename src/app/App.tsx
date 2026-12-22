@@ -8,6 +8,7 @@ import DashboardPage from '../features/dashboard/DashboardPage';
 import AssessmentsPage from '../features/scanning/AssessmentsPage';
 import ReconnaissancePage from '../features/reconnaissance/ReconnaissancePage';
 import ReportsPage from '../features/reports/ReportsPage';
+import SettingsPage from '../features/settings/SettingsPage';
 
 export default function App() {
   return (
@@ -20,7 +21,7 @@ export default function App() {
           <Route path="assessments" element={<AssessmentsPage />} />
           <Route path="reconnaissance" element={<ReconnaissancePage />} />
           <Route path="reports" element={<ReportsPage />} />
-          <Route path="settings" element={<PlaceholderPage title="Settings" />} />
+          <Route path="settings" element={<SettingsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Route>
