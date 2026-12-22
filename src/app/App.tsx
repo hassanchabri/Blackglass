@@ -1,10 +1,13 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from '../components/AppShell';
-import DashboardPage from '../features/dashboard/DashboardPage';
 import PlaceholderPage from '../components/PlaceholderPage';
 import SignInPage from '../features/auth/SignInPage';
 import SignUpPage from '../features/auth/SignUpPage';
 import ProtectedRoute from '../features/auth/ProtectedRoute';
+import DashboardPage from '../features/dashboard/DashboardPage';
+import AssessmentsPage from '../features/scanning/AssessmentsPage';
+import ReconnaissancePage from '../features/reconnaissance/ReconnaissancePage';
+import ReportsPage from '../features/reports/ReportsPage';
 
 export default function App() {
   return (
@@ -14,9 +17,9 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route index element={<DashboardPage />} />
-          <Route path="assessments" element={<PlaceholderPage title="Assessments" />} />
-          <Route path="reconnaissance" element={<PlaceholderPage title="Reconnaissance" />} />
-          <Route path="reports" element={<PlaceholderPage title="Reports" />} />
+          <Route path="assessments" element={<AssessmentsPage />} />
+          <Route path="reconnaissance" element={<ReconnaissancePage />} />
+          <Route path="reports" element={<ReportsPage />} />
           <Route path="settings" element={<PlaceholderPage title="Settings" />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
