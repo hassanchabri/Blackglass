@@ -16,16 +16,17 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   useEffect(() => {
     let active = true;
-
-    supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      if (error) console.error('Unable to restore session', error);
-      setState({ session: data.session, user: data.session?.user ?? null, loading: false });
-    });
+    let authEventReceived = false;
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!active) return;
-      setState({ session, user: session?.user ?? null, loading: false });
+      authEventReceived = true;
+      if (active) setState({ session, user: session?.user ?? null, loading: false });
+    });
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active || authEventReceived) return;
+      if (error) console.error('Unable to restore session', error);
+      setState({ session: data.session, user: data.session?.user ?? null, loading: false });
     });
 
     return () => {
