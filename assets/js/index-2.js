@@ -11,8 +11,6 @@ const CONFIG = {
   SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imt2bnpjcXRra2d1dWZ0cmlyc2V3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2Mzk5MTAsImV4cCI6MjEwNzIxNTkxMH0.vN5ELoWxAtAGDN_4qIPQaQ8mmv4h_G4e5EF4_7MbFt0',   // public anon key
   APP_NAME: 'BLACKGLASS',
   COMPANY: 'Obsidian Labs',
-  SUPPORT_EMAIL: 'support@example.com',   // replace with a real inbox before launch
-  ADDRESS: 'Nigeria',                      // replace with your registered address
   RESEND_COOLDOWN_SECONDS: 60,
   LEGAL_UPDATED: 'October 10, 2026',
   LAB_URL: 'lab.html'                      // BLACKGLASS — same login, separate page
@@ -239,7 +237,6 @@ function renderFooter() {
    <div><a class="brand" href="?p=home" data-link style="color:var(--tx)">${esc(CONFIG.APP_NAME)}</a><p style="margin-top:10px;max-width:34ch">One verified account for BLACKGLASS.</p></div>
    <div><h4>Account</h4><a href="?p=signup" data-link>Create account</a><a href="?p=login" data-link>Log in</a></div>
    <div><h4>Legal</h4><a href="?p=terms" data-link>Terms of Service</a><a href="?p=privacy" data-link>Privacy Policy</a></div>
-   <div><h4>Contact</h4><a href="mailto:${esc(CONFIG.SUPPORT_EMAIL)}">${esc(CONFIG.SUPPORT_EMAIL)}</a><span>${esc(CONFIG.ADDRESS)}</span></div>
   </div><div class="copy">&copy; ${new Date().getFullYear()} ${esc(CONFIG.COMPANY)}. All rights reserved.</div>`;
 }
 
@@ -716,7 +713,6 @@ const LEGAL = {
     ['Liability', 'To the extent the law allows, we are not liable for indirect or consequential losses. Nothing in these terms limits liability that cannot be limited by law.'],
     ['Changes', 'We may update these terms. If a change is material we will notify you by email or in the app before it takes effect.'],
     ['Governing law', 'These terms are governed by the laws of the Federal Republic of Nigeria.'],
-    ['Contact', `Questions about these terms: ${CONFIG.SUPPORT_EMAIL}.`]
   ]],
   privacy: ['Privacy Policy', [
     ['What we collect', 'Account details you give us (name, email, optional phone and company), your plan and payment records (amount, status, date, payment channel), and basic technical data needed to keep the service secure.'],
@@ -728,7 +724,6 @@ const LEGAL = {
     ['Your rights', 'Under the Nigeria Data Protection Act 2023 and similar laws you may ask to access, correct, or delete your personal data, and to object to or restrict certain processing. Contact us to make a request.'],
     ['Cookies and storage', 'We use browser storage only to keep you signed in (if you choose to) and to run the app. We do not use advertising trackers.'],
     ['Changes', 'We will post updates here and, for material changes, notify you.'],
-    ['Contact', `${CONFIG.SUPPORT_EMAIL}, ${CONFIG.ADDRESS}.`]
   ]]
 };
 for (const k of ['terms', 'privacy']) {
