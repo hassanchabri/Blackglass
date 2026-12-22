@@ -6,7 +6,12 @@ export default defineConfig({
   server: { host: '0.0.0.0' },
   build: {
     rollupOptions: {
-      input: { legacy: 'index.html', modern: 'modern.html' },
+      input: {
+        main: 'index.html',
+        lab: 'lab.html',
+        admin: 'admin.html',
+        modern: 'modern.html',
+      },
     },
   },
 });
