@@ -29,6 +29,7 @@ export default function SignInPage() {
         <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
         {error && <p className="form-error" role="alert">{error}</p>}
         <button className="submit-button" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
+        <p className="auth-copy"><Link to="/forgot-password">Forgot password?</Link></p>
         <p className="auth-copy">Need an account? <Link to="/signup">Create one</Link></p>
       </form>
     </main>
