@@ -80,6 +80,31 @@ function normalizeDomain(raw: string): { ok: true; domain: string } | { ok: fals
 
 type Section<T> = { status: "ok" | "unavailable"; reason?: string; data?: T };
 
+async function readResponseTextCapped(res: Response, maxBytes: number): Promise<string> {
+  const reader = res.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("Provider response exceeded the allowed size.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder().decode(bytes);
+}
+
 async function lookupDns(domain: string, log: (m: string) => void): Promise<Section<Record<string, string[]>>> {
   const types: Deno.RecordType[] = ["A", "AAAA", "MX", "NS", "TXT", "CAA", "SOA"];
   const out: Record<string, string[]> = {};
@@ -107,7 +132,8 @@ async function lookupRdap(domain: string, log: (m: string) => void): Promise<Sec
     } finally { clearTimeout(t); }
     if (res.status === 404) { log("RDAP: no record found"); return { status: "unavailable", reason: "No RDAP record found for this domain (registry may not support RDAP)." }; }
     if (!res.ok) { log(`RDAP: HTTP ${res.status}`); return { status: "unavailable", reason: `RDAP lookup returned HTTP ${res.status}.` }; }
-    const j = await res.json();
+    const rdapText = await readResponseTextCapped(res, 1024 * 1024);
+    const j = JSON.parse(rdapText);
     const events: Array<{ eventAction: string; eventDate: string }> = Array.isArray(j.events) ? j.events : [];
     const findEvent = (a: string) => events.find((e) => e.eventAction === a)?.eventDate ?? null;
     const registrarEntity = (Array.isArray(j.entities) ? j.entities : []).find((e: { roles?: string[] }) => (e.roles || []).includes("registrar"));
@@ -145,9 +171,16 @@ async function lookupCertsAndSubdomains(domain: string, log: (m: string) => void
       log(`Certificate transparency: HTTP ${res.status}`);
       return { certs: { status: "unavailable", reason: `crt.sh returned HTTP ${res.status}.` }, subdomains: { status: "unavailable", reason: "Certificate transparency lookup failed, so subdomains could not be derived from it." } };
     }
-    const text = await res.text();
+    const text = await readResponseTextCapped(res, 2 * 1024 * 1024);
     let rows: Array<{ name_value?: string }>;
-    try { rows = JSON.parse(text); } catch { log("Certificate transparency: unparsable response"); return { certs: { status: "unavailable", reason: "crt.sh returned an unexpected response." }, subdomains: { status: "unavailable", reason: "Could not parse certificate transparency data." } }; }
+    try {
+      const parsed = JSON.parse(text);
+      if (!Array.isArray(parsed)) throw new Error("Expected an array.");
+      rows = parsed.slice(0, 5000);
+    } catch {
+      log("Certificate transparency: unparsable response");
+      return { certs: { status: "unavailable", reason: "crt.sh returned an unexpected or oversized response." }, subdomains: { status: "unavailable", reason: "Could not parse certificate transparency data." } };
+    }
 
     log(`Certificate transparency: ${rows.length} certificate record(s)`);
     const names = new Set<string>();
@@ -157,7 +190,7 @@ async function lookupCertsAndSubdomains(domain: string, log: (m: string) => void
         if (n && (n === domain || n.endsWith("." + domain))) names.add(n);
       }
     }
-    const allNames = [...names].sort();
+    const allNames = [...names].sort().slice(0, 1000);
     const toProbe = allNames.slice(0, MAX_SUBDOMAIN_PROBES);
     const probed = await Promise.all(toProbe.map(async (n) => {
       try { await Deno.resolveDns(n, "A"); return { name: n, resolved: true }; }
