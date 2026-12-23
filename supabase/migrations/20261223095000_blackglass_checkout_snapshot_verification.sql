@@ -21,6 +21,8 @@ declare
   v_start timestamptz;
   v_end timestamptz;
   v_same_plan boolean := false;
+  v_billing_interval text;
+  v_plan_name text;
 begin
   select * into v_tx
     from public.payment_transactions
@@ -61,7 +63,9 @@ begin
     end if;
   end if;
 
-  v_end := v_start + case v_plan.billing_interval
+  v_billing_interval := coalesce(v_tx.metadata->>'billing_interval', v_plan.billing_interval);
+  v_plan_name := coalesce(v_tx.metadata->>'plan_name', v_plan.name);
+  v_end := v_start + case v_billing_interval
     when 'year' then interval '1 year'
     else interval '1 month'
   end;
@@ -95,7 +99,7 @@ begin
   )
   values (
     v_tx.user_id, v_tx.id, v_tx.plan_id,
-    v_plan.name || ' plan, ' || to_char(v_start, 'DD Mon YYYY') || ' to ' || to_char(v_end, 'DD Mon YYYY'),
+    v_plan_name || ' plan, ' || to_char(v_start, 'DD Mon YYYY') || ' to ' || to_char(v_end, 'DD Mon YYYY'),
     v_tx.amount_kobo, v_tx.currency, v_start, v_end
   );
 
