@@ -47,7 +47,7 @@ export default function ReconnaissancePage() {
   return (
     <section className="page-section">
       <div className="section-heading"><div><span className="eyebrow">RECONNAISSANCE</span><h2>Domain intelligence</h2></div><button className="secondary-button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={14} /> Refresh</button></div>
-      <div className="surface migration-warning"><Radar size={18} /><div><strong>Passive lookups only</strong><p>DNS, RDAP and certificate-transparency data are available. Direct requests to a target domain for security.txt are paused until secure egress is available.</p></div></div>
+      <div className="surface migration-warning"><Radar size={18} /><div><strong>Passive lookups only</strong><p>DNS and certificate-transparency data are available. RDAP and direct target requests remain paused until secure redirect handling is ready. Direct requests to a target domain for security.txt are paused until secure egress is available.</p></div></div>
       <form className="surface assessment-form" onSubmit={submit}>
         <h3>Run a passive domain lookup</h3>
         <p className="form-description">Collect public DNS, registration, certificate and security-contact information.</p>
