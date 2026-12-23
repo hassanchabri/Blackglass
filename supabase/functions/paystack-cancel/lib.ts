@@ -109,7 +109,11 @@ export async function applyVerified(
     if (!tx) return { status: "unmatched" };
   }
 
-  if (tx.status === "success") return { status: "success", plan_id: tx.plan_id };
+  const { data: plan } = await db.from("plans").select("id, kind").eq("id", tx.plan_id).maybeSingle();
+
+  if (tx.status === "success" && d.status !== "success") {
+    return { status: "success", plan_id: tx.plan_id };
+  }
 
   if (d.status !== "success") {
     const map: Record<string, string> = { failed: "failed", abandoned: "abandoned", reversed: "failed" };
@@ -121,6 +125,28 @@ export async function applyVerified(
     }
     return { status: next ?? "pending" };
   }
+
+  if (plan?.kind === "lab_credits") {
+    const { data: result, error } = await db.rpc("fulfill_lab_credit_purchase_verified", {
+      p_reference: reference,
+      p_amount_kobo: Number(d.amount),
+      p_currency: String(d.currency ?? ""),
+      p_channel: d.channel ?? null,
+      p_paid_at: d.paid_at ?? null,
+      p_gateway_response: d.gateway_response ?? null,
+    });
+    if (error) throw error;
+    if (result === "applied" || result === "already_applied") {
+      return { status: "success", plan_id: tx.plan_id };
+    }
+    if (result === "amount_mismatch") {
+      console.error("credit purchase amount mismatch", reference);
+      return { status: "failed", plan_id: tx.plan_id };
+    }
+    return { status: "failed", plan_id: tx.plan_id };
+  }
+
+  if (tx.status === "success") return { status: "success", plan_id: tx.plan_id };
 
   const { data: before } = await db.from("subscriptions")
     .select("plan_id, provider_subscription_code, provider_email_token")
