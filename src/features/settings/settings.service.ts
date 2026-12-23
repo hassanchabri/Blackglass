@@ -31,8 +31,9 @@ export async function createApiKey(name: string) {
 }
 
 export async function revokeApiKey(id: string) {
-  const { error } = await supabase.from('lab_api_keys').update({ revoked: true }).eq('id', id);
+  const { data, error } = await supabase.rpc('lab_revoke_api_key', { p_id: id });
   if (error) throw error;
+  if (!data) throw new Error('API key was not found or is already revoked.');
 }
 
 export async function listWebhooks() {
