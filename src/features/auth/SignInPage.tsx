@@ -34,7 +34,7 @@ export default function SignInPage() {
         <form className="surface auth-card auth-card-reference" onSubmit={submit}>
           <div className="auth-card-heading">
             <span className="eyebrow">BLACKGLASS / ACCOUNT ACCESS</span>
-            <h1>Welcome back</h1>
+            <h1 aria-label="Sign in">Welcome back</h1>
             <p className="auth-copy">Sign in to continue to your workspace.</p>
           </div>
 
@@ -46,7 +46,7 @@ export default function SignInPage() {
           <label className="auth-field">
             <span>Password</span>
             <span className="auth-password-wrap">
-              <input type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" required value={password} onChange={e => setPassword(e.target.value)} />
+              <input aria-label="Password" type={showPassword ? 'text' : 'password'} autoComplete="current-password" placeholder="Enter your password" required value={password} onChange={e => setPassword(e.target.value)} />
               <button className="auth-show-password" type="button" onClick={() => setShowPassword(value => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? 'Hide' : 'Show'}</button>
             </span>
           </label>
