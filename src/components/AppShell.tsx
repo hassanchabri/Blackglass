@@ -42,7 +42,9 @@ export default function AppShell() {
   useEffect(() => {
     const applyBranding = (branding: { brand_name?: string | null; accent_color?: string | null; logo_url?: string | null } | null) => {
       setBrandName(branding?.brand_name || 'BLACKGLASS');
-      setLogoUrl(branding?.logo_url || '');
+      let safeLogo = '';
+      try { const parsed = new URL(branding?.logo_url || ''); if (parsed.protocol === 'https:') safeLogo = parsed.toString(); } catch { safeLogo = ''; }
+      setLogoUrl(safeLogo);
       if (branding?.accent_color) document.documentElement.style.setProperty('--info', branding.accent_color);
     };
     let active = true;
