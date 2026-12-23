@@ -2,7 +2,6 @@
 -- Scheduled / recurring scans
 -- =====================================================================
 create extension if not exists pg_cron;
-create extension if not exists pg_net;
 
 create table if not exists public.lab_schedules (
   id             uuid primary key default gen_random_uuid(),
@@ -60,21 +59,3 @@ grant select, insert, update, delete on public.lab_schedules to authenticated;
 revoke update (user_id, last_run_at, last_status) on public.lab_schedules from authenticated; -- these are system-managed only
 
 -- ---------------------------------------------------------------------
--- A private place to keep the shared secret that lets pg_cron (via pg_net)
--- and the scheduled-scan-runner function trust each other, without ever
--- putting the value in an env var the browser bundle or any client sees.
--- Not exposed to PostgREST: no grants to anon/authenticated, and it isn't
--- the public schema.
--- ---------------------------------------------------------------------
-create schema if not exists private;
-create table if not exists private.cron_secrets (
-  name  text primary key,
-  value text not null
-);
-revoke all on private.cron_secrets from public, anon, authenticated;
-grant usage on schema private to service_role;
-grant select on private.cron_secrets to service_role;
-
-insert into private.cron_secrets (name, value)
-values ('scheduled_scan_runner', encode(gen_random_bytes(24), 'hex'))
-on conflict (name) do nothing;
