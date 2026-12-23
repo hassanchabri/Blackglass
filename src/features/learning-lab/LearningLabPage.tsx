@@ -18,7 +18,6 @@ export default function LearningLabPage() {
   const [value, setValue] = useState('');
   const [attempts, setAttempts] = useState(7);
   const [record, setRecord] = useState('invoice-102');
-  const [owner, setOwner] = useState('user-a');
   const [sample, setSample] = useState('user@example.com');
   const selected = topics.find(item => item.id === topic)!;
 
