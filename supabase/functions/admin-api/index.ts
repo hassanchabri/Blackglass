@@ -25,6 +25,31 @@ function reply(req: Request, body: unknown, status = 200) {
   return new Response(JSON.stringify(body), { status, headers: { ...corsHeaders(req), "Content-Type": "application/json" } });
 }
 
+async function readJsonCapped(req: Request, maxBytes: number): Promise<any> {
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("Request body too large.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
   if (req.method !== "POST") return reply(req, { error: "Method not allowed" }, 405);
@@ -38,7 +63,9 @@ Deno.serve(async (req) => {
   const { data: prof } = await db.from("profiles").select("is_admin").eq("id", authData.user.id).maybeSingle();
   if (!prof?.is_admin) return reply(req, { error: "Not authorized." }, 403);
 
-  const body = await req.json().catch(() => null);
+  let body: any;
+  try { body = await readJsonCapped(req, 32 * 1024); }
+  catch { return reply(req, { error: "Request body is invalid or too large." }, 413); }
   const action = body?.action;
 
   try {
@@ -79,7 +106,8 @@ Deno.serve(async (req) => {
       const { data: plan } = await db.from("plans").select("id").eq("id", plan_id).eq("kind", "subscription").maybeSingle();
       if (!plan) return reply(req, { error: "Unknown plan." }, 400);
       const now = new Date();
-      const end = plan_id === "free" ? null : new Date(now.getTime() + (Number(days) || 30) * 86400000).toISOString();
+      const durationDays = Number.isFinite(Number(days)) ? Math.min(3650, Math.max(1, Math.trunc(Number(days)))) : 30;
+      const end = plan_id === "free" ? null : new Date(now.getTime() + durationDays * 86400000).toISOString();
       const { error } = await db.from("subscriptions").upsert({
         user_id, plan_id, status: "active", current_period_start: now.toISOString(),
         current_period_end: end, cancel_at_period_end: false,
