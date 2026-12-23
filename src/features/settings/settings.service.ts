@@ -44,11 +44,8 @@ export async function listWebhooks() {
 }
 
 export async function addWebhook(url: string) {
-  const { data: auth, error: authError } = await supabase.auth.getUser();
-  if (authError) throw authError;
-  if (!auth.user) throw new Error('Sign in to add a webhook.');
   const { data, error } = await supabase.from('lab_webhooks')
-    .insert({ user_id: auth.user.id, url, active: true })
+    .insert({ url, active: true })
     .select('id,url,active,created_at,last_delivery_at,last_status').single();
   if (error) throw error;
   return data;
