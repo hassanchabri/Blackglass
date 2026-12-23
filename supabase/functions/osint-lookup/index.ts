@@ -122,41 +122,10 @@ async function lookupDns(domain: string, log: (m: string) => void): Promise<Sect
   return { status: "ok", data: out };
 }
 
-async function lookupRdap(domain: string, log: (m: string) => void): Promise<Section<Record<string, unknown>>> {
-  try {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
-    let res: Response;
-    try {
-      res = await fetch(`https://rdap.org/domain/${encodeURIComponent(domain)}`, { signal: ctrl.signal, headers: { "Accept": "application/rdap+json" } });
-    } finally { clearTimeout(t); }
-    if (res.status === 404) { log("RDAP: no record found"); return { status: "unavailable", reason: "No RDAP record found for this domain (registry may not support RDAP)." }; }
-    if (!res.ok) { log(`RDAP: HTTP ${res.status}`); return { status: "unavailable", reason: `RDAP lookup returned HTTP ${res.status}.` }; }
-    const rdapText = await readResponseTextCapped(res, 1024 * 1024);
-    const j = JSON.parse(rdapText);
-    const events: Array<{ eventAction: string; eventDate: string }> = Array.isArray(j.events) ? j.events : [];
-    const findEvent = (a: string) => events.find((e) => e.eventAction === a)?.eventDate ?? null;
-    const registrarEntity = (Array.isArray(j.entities) ? j.entities : []).find((e: { roles?: string[] }) => (e.roles || []).includes("registrar"));
-    let registrarName: string | null = null;
-    if (registrarEntity?.vcardArray?.[1]) {
-      const fn = registrarEntity.vcardArray[1].find((v: unknown[]) => v[0] === "fn");
-      registrarName = fn ? fn[3] : null;
-    }
-    const nameservers = (Array.isArray(j.nameservers) ? j.nameservers : []).map((n: { ldhName?: string }) => n.ldhName).filter(Boolean);
-    const out = {
-      registrar: registrarName,
-      registered: findEvent("registration"),
-      last_changed: findEvent("last changed"),
-      expires: findEvent("expiration"),
-      status: Array.isArray(j.status) ? j.status : [],
-      nameservers,
-    };
-    log("RDAP: record found");
-    return { status: "ok", data: out };
-  } catch (e) {
-    log(`RDAP: failed (${(e as Error).message})`);
-    return { status: "unavailable", reason: "RDAP lookup failed or timed out." };
-  }
+async function lookupRdap(_domain: string, _log: (m: string) => void): Promise<Section<Record<string, unknown>>> {
+  // RDAP aggregators redirect to registry-controlled hosts. Keep this lookup
+  // disabled until redirects can be validated through the secure egress proxy.
+  return { status: "unavailable", reason: "RDAP lookup is paused until redirect-safe network egress is available." };
 }
 
 async function lookupCertsAndSubdomains(domain: string, log: (m: string) => void): Promise<{ certs: Section<{ count: number }>; subdomains: Section<Array<{ name: string; resolved: boolean }>> }> {
@@ -165,7 +134,7 @@ async function lookupCertsAndSubdomains(domain: string, log: (m: string) => void
     const t = setTimeout(() => ctrl.abort(), 12_000);
     let res: Response;
     try {
-      res = await fetch(`https://crt.sh/?q=${encodeURIComponent("%." + domain)}&output=json`, { signal: ctrl.signal, headers: { "Accept": "application/json" } });
+      res = await fetch(`https://crt.sh/?q=${encodeURIComponent("%." + domain)}&output=json`, { signal: ctrl.signal, redirect: "error", headers: { "Accept": "application/json" } });
     } finally { clearTimeout(t); }
     if (!res.ok) {
       log(`Certificate transparency: HTTP ${res.status}`);
