@@ -92,7 +92,7 @@ export default function BugBountyPage() {
   return (
     <section className="page-section">
       <div className="section-heading"><div><span className="eyebrow">DISCLOSURE PROGRAMS</span><h2>Bug bounty programs</h2></div><button className="secondary-button" onClick={() => void refresh()} disabled={loading}><RefreshCw size={14} /> Refresh</button></div>
-      <div className="surface migration-warning"><span>!</span><div><strong>Scope accuracy matters</strong><p>Only publish programs you are authorised to represent. Active out-of-scope domains are checked by the backend before a scan target is recorded.</p></div></div>
+      <div className="surface migration-warning"><span>!</span><div><strong>Scope accuracy matters</strong><p>Only publish programmes you are authorised to represent. Entries are user-submitted and are not independently verified by BLACKGLASS. Active out-of-scope domains are checked by the backend before a scan target is recorded.</p></div></div>
       {error && <p className="form-error" role="alert">{error}</p>}
       {notice && <p className="form-success" role="status">{notice}</p>}
       <div className="bug-bounty-layout">
