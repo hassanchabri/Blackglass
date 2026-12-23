@@ -65,7 +65,6 @@ export default function SignInPage() {
 
         <section className="auth-workspace-art" aria-label="BLACKGLASS workstation illustration">
           <div className="auth-workspace-scene" style={{ backgroundImage: `linear-gradient(180deg, rgba(8,12,16,.12), rgba(8,12,16,.12)), url(${import.meta.env.BASE_URL}login-workspace.jpg)` }}>
-            <div className="auth-scene-motion" aria-hidden="true" />
       </svg>
             <div className="auth-laptop-display" aria-live="polite" aria-label="Live preview of login details">
               <span>BLACKGLASS // SECURE LOGIN</span>
