@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { CheckCircle2, CreditCard, RefreshCw } from 'lucide-react';
 import { changeSubscription, loadBillingHistory, loadPaymentTransactions, loadPlans, startCheckout, verifyCheckout } from './billing.service';
 import { supabase } from '../../lib/supabase';
@@ -11,6 +12,7 @@ type Entitlement = { plan_id: string; status: string; current_period_end: string
 const naira = (kobo: number, currency = 'NGN') => new Intl.NumberFormat('en-NG', { style: 'currency', currency }).format(kobo / 100);
 
 export default function BillingPage() {
+  const location = useLocation();
   const [plans, setPlans] = useState<Plans>([]);
   const [history, setHistory] = useState<History>([]);
   const [transactions, setTransactions] = useState<Transactions>([]);
@@ -35,15 +37,17 @@ export default function BillingPage() {
       finally { if (active) setLoading(false); }
     }
     void load();
-    const reference = new URLSearchParams(window.location.search).get('reference');
+    const query = new URLSearchParams(window.location.search);
+    const hashQuery = new URLSearchParams(location.search);
+    const reference = query.get('reference') || query.get('trxref') || hashQuery.get('reference') || hashQuery.get('trxref');
     if (reference) {
       setBusy('verify'); setNotice('Verifying payment with the payment provider…');
-      verifyCheckout(reference).then(() => { if (active) { setNotice('Payment verification completed. Refresh the page to see the updated plan.'); window.history.replaceState({}, '', window.location.pathname + window.location.hash); void load(); } })
+      verifyCheckout(reference).then(() => { if (active) { setNotice('Payment verification completed. Refresh the page to see the updated plan.'); window.history.replaceState({}, '', window.location.pathname + '#/workspace/billing'); void load(); } })
         .catch(reason => { if (active) setError(reason instanceof Error ? reason.message : 'Payment verification failed.'); })
         .finally(() => { if (active) setBusy(''); });
     }
     return () => { active = false; };
-  }, []);
+  }, [location.search]);
 
   async function checkout(id: string) {
     setBusy(id); setError(''); setNotice('');
