@@ -2,9 +2,9 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from '../components/AppShell';
 import SignInPage from '../features/auth/SignInPage';
 import SignUpPage from '../features/auth/SignUpPage';
-import VerifyEmailPage from '../features/auth/VerifyEmailPage';
 import ForgotPasswordPage from '../features/auth/ForgotPasswordPage';
 import ResetPasswordPage from '../features/auth/ResetPasswordPage';
+import VerifyEmailPage from '../features/auth/VerifyEmailPage';
 import ProtectedRoute from '../features/auth/ProtectedRoute';
 import DashboardPage from '../features/dashboard/DashboardPage';
 import AssessmentsPage from '../features/scanning/AssessmentsPage';
@@ -19,18 +19,20 @@ import BillingPage from '../features/billing/BillingPage';
 import AdminPage from '../features/admin/AdminPage';
 import AccountPage from '../features/account/AccountPage';
 import LegalPage from '../features/legal/LegalPage';
+import PublicHomePage from '../features/public/PublicHomePage';
 
 export default function App() {
   return (
     <Routes>
+      <Route path="/" element={<PublicHomePage />} />
       <Route path="/login" element={<SignInPage />} />
       <Route path="/signup" element={<SignUpPage />} />
-      <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/legal/:kind" element={<LegalPage />} />
       <Route element={<ProtectedRoute />}>
-        <Route element={<AppShell />}>
+        <Route path="/workspace" element={<AppShell />}>
           <Route index element={<DashboardPage />} />
           <Route path="assessments" element={<AssessmentsPage />} />
           <Route path="reconnaissance" element={<ReconnaissancePage />} />
@@ -43,9 +45,9 @@ export default function App() {
           <Route path="account" element={<AccountPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="admin" element={<AdminPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );
 }
