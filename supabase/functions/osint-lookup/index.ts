@@ -53,7 +53,7 @@ function reply(req: Request, body: unknown, status = 200) {
 
 // Our own infrastructure — never a valid recon target (see security-scan's
 // SELF_HOSTS for the matching rationale).
-const SELF_HOSTS = ["hassanchabri.github.io", "kvnzcqtkkguuftrirsew.supabase.co"];
+const SELF_HOSTS = ["hassanchabri.github.io", (() => { try { return new URL(SUPABASE_URL).hostname.toLowerCase(); } catch { return ""; } })()].filter(Boolean);
 function isSelfHost(hostname: string): boolean {
   const h = hostname.toLowerCase();
   return SELF_HOSTS.some((s) => h === s || h.endsWith("." + s));
