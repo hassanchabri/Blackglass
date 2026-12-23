@@ -8,9 +8,6 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: 'index.html',
-        lab: 'lab.html',
-        admin: 'admin.html',
-        modern: 'modern.html',
       },
     },
   },
