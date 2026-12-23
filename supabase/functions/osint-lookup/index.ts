@@ -317,10 +317,14 @@ Deno.serve(async (req) => {
   if (!norm.ok) return reply(req, { error: norm.reason }, 400);
   if (!authorized) return reply(req, { error: "Confirm that you own this domain, or are conducting authorized reconnaissance against it." }, 400);
 
-  const { data: can } = await db.rpc("lab_osint_can_run", { p_user: poolUserId });
+  const { data: can, error: limitError } = await db.rpc("lab_reserve_osint_lookup", { p_user: poolUserId });
+  if (limitError) {
+    console.error("OSINT rate-limit reservation failed", limitError);
+    return reply(req, { error: "The lookup service is temporarily unavailable. Try again shortly." }, 503);
+  }
   const gate = can && can[0];
-  if (gate && !gate.allowed) {
-    return reply(req, { error: `Please wait ${gate.retry_after_seconds}s before running another lookup.` }, 429);
+  if (!gate || !gate.allowed) {
+    return reply(req, { error: `Please wait ${gate?.retry_after_seconds ?? 8}s before running another lookup.` }, 429);
   }
 
   const { data: row, error: insErr } = await db.from("lab_osint_lookups").insert({
