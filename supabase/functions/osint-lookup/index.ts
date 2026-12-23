@@ -184,6 +184,31 @@ async function lookupSecurityContact(_domain: string, _log: (message: string) =>
 
 /* ---------------------- main handler ---------------------- */
 
+async function readJsonCapped(req: Request, maxBytes: number): Promise<any> {
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("Request body too large.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders(req) });
   if (req.method !== "POST") return reply(req, { error: "Method not allowed" }, 405);
@@ -200,7 +225,9 @@ Deno.serve(async (req) => {
   const { data: ownerId } = await db.rpc("lab_effective_owner", { p_user: user.id });
   const poolUserId: string = ownerId || user.id;
 
-  const body = await req.json().catch(() => null);
+  let body: any;
+  try { body = await readJsonCapped(req, 8 * 1024); }
+  catch { return reply(req, { error: 'Request body is invalid or too large.' }, 413); }
   const rawDomain = typeof body?.domain === "string" ? body.domain : "";
   const authorized = body?.authorized === true;
 
