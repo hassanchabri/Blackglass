@@ -21,6 +21,14 @@ export default function SignInPage() {
 
   return (
     <main className="auth-layout">
+      <section className="auth-visual" style={{ backgroundImage: `linear-gradient(90deg, rgba(5,10,12,.2), rgba(5,10,12,.82)), url(${import.meta.env.BASE_URL}login-workspace.jpg)` }}>
+        <div className="auth-visual-copy">
+          <span className="eyebrow">BLACKGLASS / SECURITY WORKSPACE</span>
+          <h2>Think clearly.<br /><em>Defend responsibly.</em></h2>
+          <p>A focused environment for reconnaissance, security learning and authorised assessments.</p>
+          <span className="auth-visual-status"><i /> WORKSPACE READY</span>
+        </div>
+      </section>
       <form className="surface auth-card" onSubmit={submit}>
         <span className="eyebrow">BLACKGLASS / ACCOUNT</span>
         <h1>Sign in</h1>
