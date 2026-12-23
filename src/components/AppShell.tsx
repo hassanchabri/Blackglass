@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
-  Activity, CalendarClock, CreditCard, FileText, LayoutDashboard,
-  LogOut, Radar, Settings, Shield, Users, UserRound, Bug, BookOpen, Wrench,
+  Activity, CalendarClock, CreditCard, FileText, LayoutDashboard, History,
+  LogOut, Radar, Settings, Shield, Users, UserRound, Bug, BookOpen, Wrench, GraduationCap,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../features/auth/AuthProvider';
@@ -10,12 +10,14 @@ const navigation = [
   { heading: 'OPERATIONS', items: [
     { to: '/workspace', label: 'Overview', icon: LayoutDashboard, end: true },
     { to: '/workspace/assessments', label: 'Assessments', icon: Shield },
+    { to: '/workspace/scan-history', label: 'Scan history', icon: History },
     { to: '/workspace/reconnaissance', label: 'Reconnaissance', icon: Radar },
     { to: '/workspace/reports', label: 'Reports & findings', icon: FileText },
     { to: '/workspace/scheduling', label: 'Schedules', icon: CalendarClock },
   ] },
   { heading: 'RESOURCES', items: [
     { to: '/workspace/payload-library', label: 'Knowledge library', icon: BookOpen },
+    { to: '/workspace/learning-lab', label: 'Learning lab', icon: GraduationCap },
     { to: '/workspace/bug-bounty', label: 'Bug bounty', icon: Bug },
     { to: '/workspace/team', label: 'Team', icon: Users },
   ] },
