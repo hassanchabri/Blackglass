@@ -683,15 +683,15 @@ html[data-theme="light"] { color-scheme: light; }
   overflow: visible;
   pointer-events: none;
 }
-.auth-operator .operator-head { transform-box: fill-box; transform-origin: center bottom; animation: operator-head-breathe 3.2s ease-in-out infinite; }
-.auth-operator .operator-arm-left { transform-box: view-box; transform-origin: 205px 235px; animation: operator-type-left .42s ease-in-out infinite alternate; }
-.auth-operator .operator-arm-right { transform-box: view-box; transform-origin: 395px 235px; animation: operator-type-right .38s ease-in-out infinite alternate; }
-.auth-operator .operator-typing { animation: operator-typing-glow .7s ease-in-out infinite alternate; }
+.auth-operator .operator-head { transform-box: fill-box; transform-origin: center bottom; animation: operator-head-breathe 7.5s ease-in-out infinite; }
+.auth-operator .operator-arm-left { transform-box: view-box; transform-origin: 205px 235px; animation: operator-type-left 2.6s ease-in-out infinite alternate; }
+.auth-operator .operator-arm-right { transform-box: view-box; transform-origin: 395px 235px; animation: operator-type-right 2.3s ease-in-out infinite alternate; }
+.auth-operator .operator-typing { animation: operator-typing-glow 2.8s ease-in-out infinite alternate; }
 .auth-laptop-display { z-index: 2; }
-@keyframes operator-head-breathe { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(2px) rotate(-1deg); } }
-@keyframes operator-type-left { from { transform: rotate(-1deg) translateY(0); } to { transform: rotate(2deg) translateY(4px); } }
-@keyframes operator-type-right { from { transform: rotate(1deg) translateY(3px); } to { transform: rotate(-2deg) translateY(0); } }
-@keyframes operator-typing-glow { from { opacity: .35; } to { opacity: .95; } }
+@keyframes operator-head-breathe { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(1px) rotate(-.4deg); } }
+@keyframes operator-type-left { from { transform: rotate(-.4deg) translateY(0); } to { transform: rotate(.7deg) translateY(2px); } }
+@keyframes operator-type-right { from { transform: rotate(.4deg) translateY(1px); } to { transform: rotate(-.7deg) translateY(0); } }
+@keyframes operator-typing-glow { from { opacity: .55; } to { opacity: .9; } }
 @media (prefers-reduced-motion: reduce) {
   .auth-operator .operator-head, .auth-operator .operator-arm-left, .auth-operator .operator-arm-right, .auth-operator .operator-typing { animation: none !important; }
 }
