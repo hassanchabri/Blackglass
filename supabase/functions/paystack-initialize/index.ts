@@ -19,6 +19,20 @@ Deno.serve(async (req) => {
   const { data: plan } = await db.from("plans").select("*").eq("id", planId).eq("active", true).maybeSingle();
   if (!plan || plan.price_kobo <= 0) return reply(req, { error: "That plan is not available for purchase." }, 400);
 
+  if (plan.kind === "subscription") {
+    const { data: current } = await db.from("subscriptions")
+      .select("status, current_period_end, cancel_at_period_end")
+      .eq("user_id", user.id).maybeSingle();
+    const stillActive = current?.status === "active" &&
+      current.current_period_end && new Date(current.current_period_end) > new Date();
+    if (stillActive && !current.cancel_at_period_end) {
+      return reply(req, {
+        error: "You already have an active subscription. Cancel its renewal first, or choose a credit pack.",
+        code: "ACTIVE_SUBSCRIPTION_EXISTS",
+      }, 409);
+    }
+  }
+
   // Light abuse guard: no more than 5 open checkouts in 10 minutes.
   const since = new Date(Date.now() - 10 * 60_000).toISOString();
   const { count } = await db.from("payment_transactions")
