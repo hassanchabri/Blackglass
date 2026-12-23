@@ -8,16 +8,11 @@ In the GitHub repository, open **Settings → Pages → Build and deployment** a
 
 The repository currently has GitHub Pages disabled. The deployment workflow cannot publish until this setting is enabled.
 
-## 2. Add public staging frontend variables
+## 2. Public frontend configuration
 
-Open **Settings → Secrets and variables → Actions → Variables** and create:
+The manual Pages workflow is already wired to the staging project's URL and its Supabase publishable key. The publishable key is intended for browser use and is not a service-role credential.
 
-| Variable | Value |
-|---|---|
-| `STAGING_SUPABASE_URL` | `https://mwfwyaylduumakeswfaz.supabase.co` |
-| `STAGING_SUPABASE_PUBLISHABLE_KEY` | The staging project's active `sb_publishable_` key from Supabase → Project Settings → API Keys |
-
-The publishable key is designed for browser use. Never put a Supabase service-role key, database password, Paystack secret, or webhook signing secret in these variables.
+Never put a Supabase service-role key, database password, Paystack secret, or webhook signing secret in frontend configuration.
 
 ## 3. Configure Supabase Auth URLs
 
@@ -35,7 +30,7 @@ Keep production URLs in the production project only. Do not change production Au
 
 ## 4. Run the staging deployment
 
-After steps 1–3, open **Actions → Deploy BLACKGLASS staging → Run workflow** and select branch `architecture/react-typescript-foundation`.
+After steps 1 and 3, open **Actions → Deploy BLACKGLASS staging → Run workflow** and select branch `architecture/react-typescript-foundation`.
 
 The workflow installs dependencies, runs type-checks and tests, builds with the staging Supabase URL and deploys only the generated static frontend to GitHub Pages.
 
