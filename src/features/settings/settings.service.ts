@@ -44,11 +44,9 @@ export async function listWebhooks() {
 }
 
 export async function addWebhook(url: string) {
-  const { data, error } = await supabase.from('lab_webhooks')
-    .insert({ url, active: true })
-    .select('id,url,active,created_at,last_delivery_at,last_status').single();
+  const { data, error } = await supabase.rpc('lab_create_webhook', { p_url: url.trim() });
   if (error) throw error;
-  return data;
+  return data?.[0] ?? data;
 }
 
 export async function setWebhookActive(id: string, active: boolean) {
