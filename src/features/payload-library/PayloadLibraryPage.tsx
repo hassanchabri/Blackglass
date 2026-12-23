@@ -8,6 +8,7 @@ type Detail = Entry & { technical_explanation?: string; detection_methods?: stri
 export default function PayloadLibraryPage() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [selected, setSelected] = useState<Detail | null>(null);
+  const [favorites, setFavorites] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('blackglass-payload-favorites') || '[]'); } catch { return []; } });
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [loading, setLoading] = useState(true);
@@ -21,8 +22,10 @@ export default function PayloadLibraryPage() {
     return () => { active = false; };
   }, []);
 
-  const categories = useMemo(() => ['all', ...new Set(entries.map(item => item.category))], [entries]);
-  const filtered = entries.filter(item => (category === 'all' || item.category === category) && (item.name + ' ' + item.vulnerability).toLowerCase().includes(query.toLowerCase()));
+  useEffect(() => { try { localStorage.setItem('blackglass-payload-favorites', JSON.stringify(favorites)); } catch { /* Favorites remain available for this session. */ } }, [favorites]);
+  const categories = useMemo(() => ['all', ...(favorites.length ? ['favorites'] : []), ...new Set(entries.map(item => item.category))], [entries, favorites]);
+  const filtered = entries.filter(item => (category === 'all' || (category === 'favorites' ? favorites.includes(item.id) : item.category === category)) && (item.name + ' ' + item.vulnerability).toLowerCase().includes(query.toLowerCase()));
+  function toggleFavorite(id: string) { setFavorites(current => current.includes(id) ? current.filter(value => value !== id) : [...current, id]); }
 
   async function openEntry(id: string) {
     setError('');
@@ -45,7 +48,7 @@ export default function PayloadLibraryPage() {
         </div>
         <article className="surface library-detail">
           {!selected && <div className="empty-state"><ShieldCheck size={25} /><h3>Select a reference entry</h3><p>Choose a vulnerability to read its explanation, detection methods and prevention guidance.</p></div>}
-          {selected && <><span className="eyebrow">{selected.category} / {selected.risk}</span><h3>{selected.name}</h3><p>{selected.vulnerability}</p>
+          {selected && <><span className="eyebrow">{selected.category} / {selected.risk}</span><h3>{selected.name}</h3><button className="secondary-button favorite-button" type="button" onClick={() => toggleFavorite(selected.id)}>{favorites.includes(selected.id) ? "Remove from favourites" : "Add to favourites"}</button><p>{selected.vulnerability}</p>
             <DetailBlock title="Technical explanation" value={selected.technical_explanation} />
             <DetailBlock title="How it works" value={selected.locked ? 'This section is included with the premium reference tier.' : selected.how_it_works} />
             <DetailBlock title="Authorized testing guidance" value={selected.locked ? 'This section is included with the premium reference tier.' : selected.authorized_testing_instructions} />
