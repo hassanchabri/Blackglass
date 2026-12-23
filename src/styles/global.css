@@ -387,3 +387,5 @@ button, input, textarea, select { font: inherit; }
 .attack-centre-status { display: flex; align-items: flex-start; gap: 9px; margin: 20px 0; padding: 13px; border: 1px solid var(--line); border-radius: 8px; color: var(--ok); background: var(--s2); font-size: 11px; }
 .attack-centre-status svg { flex: none; }
 @media print { .theme-toggle { display: none !important; } }
+
+html[data-theme="light"] { color-scheme: light; }
