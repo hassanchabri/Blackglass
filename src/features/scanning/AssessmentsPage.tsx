@@ -42,6 +42,7 @@ export default function AssessmentsPage() {
   return (
     <section className="page-section">
       <div className="section-heading"><div><span className="eyebrow">ASSESSMENTS</span><h2>Website assessments</h2></div><button className="secondary-button" onClick={() => void refresh()} disabled={refreshing}><RefreshCw size={14} /> Refresh</button></div>
+      <div className="surface migration-warning"><Activity size={18} /><div><strong>Live scanning is paused during security hardening</strong><p>The previous scanner had a DNS-rebinding gap. BLACKGLASS will not send requests to user-supplied targets until a DNS-pinning egress proxy is in place.</p></div></div>
       <form className="surface assessment-form" onSubmit={submit}>
         <h3>Start an assessment</h3>
         <p className="form-description">Only assess websites you own or are explicitly authorised to test.</p>
@@ -53,7 +54,7 @@ export default function AssessmentsPage() {
         <label className="consent-line"><input type="checkbox" checked={authorized} onChange={e => setAuthorized(e.target.checked)} /> I own this target or have explicit permission to assess it.</label>
         {error && <p className="form-error" role="alert">{error}</p>}
         {notice && <p className="form-success" role="status">{notice}</p>}
-        <button className="submit-button inline-submit" type="submit" disabled={loading || !authorized}><Play size={15} />{loading ? 'Assessment running…' : 'Start assessment'}</button>
+        <button className="submit-button inline-submit" type="submit" disabled={true}><Play size={15} />{loading ? 'Assessment running…' : 'Start assessment'}</button>
       </form>
       <div className="section-heading subheading"><div><span className="eyebrow">HISTORY</span><h2>Recent assessments</h2></div></div>
       <div className="surface activity-list">
