@@ -38,7 +38,7 @@ export default function SettingsPage() {
 
   async function submitBrand(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
-    try { await saveBranding(brand); setNotice('Brand settings saved.'); }
+    try { await saveBranding(brand); window.dispatchEvent(new CustomEvent('blackglass:branding-updated', { detail: brand })); setNotice('Brand settings saved.'); }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not save branding.'); }
     finally { setBusy(false); }
   }
