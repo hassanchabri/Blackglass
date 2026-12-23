@@ -45,7 +45,7 @@ export default function SchedulingPage() {
           <article className="schedule-row" key={item.id}>
             <span className="activity-icon"><CalendarClock size={17} /></span>
             <div className="schedule-main"><strong>{item.label || item.url}</strong><small>{item.profile} · {item.frequency} · {item.hour_utc}:00 UTC</small><small>Next run: {formatDate(item.next_run_at)} · Last status: {item.last_status || 'Not run'}</small></div>
-            <label className="toggle-line"><input type="checkbox" checked={item.active} onChange={e => void toggle(item.id, e.target.checked)} /> Active</label>
+            <label className="toggle-line"><input type="checkbox" checked={item.active} disabled={!item.active} onChange={e => void toggle(item.id, e.target.checked)} /> Active</label>
             <button className="secondary-button" type="button" onClick={() => void remove(item.id)} aria-label="Delete schedule"><Trash2 size={14} /></button>
           </article>
         ))}
