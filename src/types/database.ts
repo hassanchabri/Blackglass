@@ -650,6 +650,7 @@ export type Database = {
           currency: string
           gateway_response: string | null
           id: string
+          metadata: Json
           paid_at: string | null
           plan_id: string
           provider: string
@@ -666,6 +667,7 @@ export type Database = {
           currency?: string
           gateway_response?: string | null
           id?: string
+          metadata?: Json
           paid_at?: string | null
           plan_id: string
           provider?: string
