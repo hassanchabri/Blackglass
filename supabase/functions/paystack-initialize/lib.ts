@@ -109,8 +109,6 @@ export async function applyVerified(
     if (!tx) return { status: "unmatched" };
   }
 
-  if (tx.status === "success") return { status: "success", plan_id: tx.plan_id };
-
   if (d.status !== "success") {
     const map: Record<string, string> = { failed: "failed", abandoned: "abandoned", reversed: "failed" };
     const next = map[String(d.status)];
@@ -126,16 +124,28 @@ export async function applyVerified(
   const { data: plan } = await db.from("plans").select("id, kind").eq("id", tx.plan_id).maybeSingle();
 
   if (plan?.kind === "lab_credits") {
-    // Lab credit packs are one-off: mark the transaction paid, then credit the balance.
-    const { error: upErr } = await db.from("payment_transactions")
-      .update({ status: "success", channel: d.channel ?? null, paid_at: d.paid_at ?? null, gateway_response: d.gateway_response ?? null })
-      .eq("id", tx.id).eq("status", "pending");
-    if (upErr) throw upErr;
-    const { data: result, error } = await db.rpc("fulfill_lab_credit_purchase", { p_reference: reference });
+    // The database function verifies the provider amount/currency and applies
+    // the credit + billing record atomically. It is safe to retry if a prior
+    // verification succeeded at Paystack but settlement did not complete.
+    const { data: result, error } = await db.rpc("fulfill_lab_credit_purchase_verified", {
+      p_reference: reference,
+      p_amount_kobo: Number.isSafeInteger(d.amount) ? d.amount : null,
+      p_currency: String(d.currency ?? ""),
+      p_channel: d.channel ?? null,
+      p_paid_at: d.paid_at ?? null,
+      p_gateway_response: d.gateway_response ?? null,
+    });
     if (error) throw error;
-    if (result === "not_eligible") return { status: "failed" };
-    return { status: "success", plan_id: tx.plan_id };
+    if (result === "applied" || result === "already_applied") {
+      return { status: "success", plan_id: tx.plan_id };
+    }
+    if (result === "already_processed") {
+      return { status: "success", plan_id: tx.plan_id };
+    }
+    return { status: "failed" };
   }
+
+  if (tx.status === "success") return { status: "success", plan_id: tx.plan_id };
 
   const { data: before } = await db.from("subscriptions")
     .select("plan_id, provider_subscription_code, provider_email_token")
