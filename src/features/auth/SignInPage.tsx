@@ -28,6 +28,7 @@ export default function SignInPage() {
         <label>Email address<input type="email" autoComplete="email" required value={email} onChange={e => setEmail(e.target.value)} /></label>
         <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
         {error && <p className="form-error" role="alert">{error}</p>}
+        {email.trim() && <p className="auth-copy"><Link to={"/verify-email?email=" + encodeURIComponent(email.trim())}>Need a verification email?</Link></p>}
         <button className="submit-button" type="submit" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
         <p className="auth-copy"><Link to="/forgot-password">Forgot password?</Link></p>
         <p className="auth-copy">Need an account? <Link to="/signup">Create one</Link></p>
