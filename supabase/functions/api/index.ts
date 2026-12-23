@@ -47,6 +47,15 @@ Deno.serve(async (req) => {
   const { data: keyRow } = await db.from("lab_api_keys").select("id,user_id,revoked").eq("key_hash", hash).maybeSingle();
   if (!keyRow || keyRow.revoked) return reply({ error: "Invalid or revoked API key." }, 401);
   const poolUserId: string = keyRow.user_id;
+  const { data: reservation, error: rateError } = await db.rpc("lab_reserve_api_request", { p_user: poolUserId });
+  if (rateError) {
+    console.error("API rate-limit reservation failed", rateError);
+    return reply({ error: "The API is temporarily unavailable." }, 503);
+  }
+  const rate = reservation?.[0];
+  if (!rate || !rate.allowed) {
+    return reply({ error: `Rate limit exceeded. Retry in ${rate?.retry_after_seconds ?? 1} second(s).` }, 429);
+  }
   await db.from("lab_api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", keyRow.id);
 
   const body = await req.json().catch(() => null);
@@ -61,7 +70,7 @@ Deno.serve(async (req) => {
     }
 
     if (action === "list_scans") {
-      const limit = Math.min(Number(body?.limit) || 20, 100);
+      const limit = Math.max(1, Math.min(Number(body?.limit) || 20, 100));
       const { data, error } = await db.from("lab_scans")
         .select("id,status,profile,credits_charged,started_at,finished_at,lab_targets(url,label)")
         .eq("user_id", poolUserId).order("started_at", { ascending: false }).limit(limit);
