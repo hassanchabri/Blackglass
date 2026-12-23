@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, Bug, Radar, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import ThemeToggle from '../../components/ThemeToggle';
 import { loadPlans } from '../billing/billing.service';
 
 type Plans = Awaited<ReturnType<typeof loadPlans>>;
@@ -21,7 +22,7 @@ export default function PublicHomePage() {
     <main className="public-site">
       <header className="public-nav">
         <Link className="public-brand" to="/"><span className="brand-mark"><ShieldCheck size={18} /></span><strong>BLACKGLASS</strong></Link>
-        <nav><Link to="/legal/terms">Terms</Link><Link to="/legal/privacy">Privacy</Link><Link className="public-login" to="/login">Sign in</Link><Link className="public-cta" to="/signup">Create account <ArrowRight size={14} /></Link></nav>
+        <nav><ThemeToggle /><Link to="/legal/terms">Terms</Link><Link to="/legal/privacy">Privacy</Link><Link className="public-login" to="/login">Sign in</Link><Link className="public-cta" to="/signup">Create account <ArrowRight size={14} /></Link></nav>
       </header>
       <section className="public-hero">
         <span className="eyebrow">DISCOVER · ANALYZE · SECURE</span>
