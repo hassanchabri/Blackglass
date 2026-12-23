@@ -40,7 +40,7 @@ export default function BillingPage() {
 
   useEffect(() => { void refresh(); }, [refresh, refreshKey]);
 
-  async function checkPayment(ref: string) {
+  const checkPayment = useCallback(async (ref: string) => {
     setBusy('verify'); setError(''); setNotice('');
     try {
       const result = await verifyCheckout(ref);
@@ -60,14 +60,14 @@ export default function BillingPage() {
       setError(reason instanceof Error ? reason.message : 'Payment verification failed. You can retry shortly.');
       setReference(ref);
     } finally { setBusy(''); }
-  }
+  }, []);
 
   useEffect(() => {
     const query = new URLSearchParams(window.location.search);
     const hashQuery = new URLSearchParams(location.search);
     const ref = query.get('reference') || query.get('trxref') || hashQuery.get('reference') || hashQuery.get('trxref');
     if (ref) { setReference(ref); void checkPayment(ref); }
-  }, [location.search]);
+  }, [location.search, checkPayment]);
 
   async function checkout(id: string) {
     setBusy(id); setError(''); setNotice('');
