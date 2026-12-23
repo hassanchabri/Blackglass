@@ -23,10 +23,10 @@ export async function createSchedule(input: {
 }
 
 export async function setScheduleActive(id: string, active: boolean) {
-  const { data, error } = await supabase.from('lab_schedules')
-    .update({ active }).eq('id', id).select().single();
+  if (active) throw new Error('Schedules cannot be reactivated until secure execution is available.');
+  const { data, error } = await supabase.rpc('lab_pause_schedule', { p_id: id });
   if (error) throw error;
-  return data;
+  if (!data) throw new Error('Schedule was not found or is already paused.');
 }
 
 export async function deleteSchedule(id: string) {
