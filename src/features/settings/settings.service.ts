@@ -46,7 +46,9 @@ export async function listWebhooks() {
 export async function addWebhook(url: string) {
   const { data, error } = await supabase.rpc('lab_create_webhook', { p_url: url.trim() });
   if (error) throw error;
-  return data?.[0] ?? data;
+  const created = data?.[0];
+  if (!created) throw new Error('Webhook endpoint was not created.');
+  return created;
 }
 
 export async function setWebhookActive(id: string, active: boolean) {
