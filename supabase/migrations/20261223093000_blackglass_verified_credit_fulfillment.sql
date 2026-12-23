@@ -85,7 +85,7 @@ begin
   )
   values (
     v_tx.user_id, v_tx.id, v_tx.plan_id, coalesce(v_tx.metadata->>'plan_name', v_plan.name),
-    v_plan.price_kobo, v_plan.currency, now(), now()
+    v_tx.amount_kobo, v_tx.currency, now(), now()
   );
 
   return 'applied';
