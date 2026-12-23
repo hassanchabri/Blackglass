@@ -163,6 +163,9 @@ grant update (revoked) on public.lab_api_keys to authenticated;
 revoke all on public.lab_scan_scores from anon, authenticated;
 grant select on public.lab_scan_scores to authenticated;
 
+-- Preserve existing schedules but mark them inactive until safe egress is available.
+update public.lab_schedules set active = false where active = true;
+
 -- Scheduled scans must remain paused until the scanner has a network egress
 -- proxy that pins DNS resolution to the connected IP and closes rebinding.
 do $$
