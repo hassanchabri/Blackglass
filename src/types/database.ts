@@ -973,6 +973,7 @@ export type Database = {
       }
       lab_remove_team_member: { Args: { p_member: string }; Returns: undefined }
       lab_revoke_api_key: { Args: { p_id: string }; Returns: boolean }
+      lab_pause_schedule: { Args: { p_id: string }; Returns: boolean }
       lab_set_branding: {
         Args: {
           p_accent_color: string
