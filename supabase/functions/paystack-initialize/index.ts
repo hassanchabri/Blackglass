@@ -28,6 +28,13 @@ Deno.serve(async (req) => {
 
   const appUrl = Deno.env.get("APP_URL");
   if (!appUrl || !Deno.env.get("PAYSTACK_SECRET_KEY")) return reply(req, { error: "Payments are not configured yet." }, 503);
+  let callbackUrl: string;
+  try {
+    const base = appUrl.endsWith("/") ? appUrl : appUrl + "/";
+    callbackUrl = new URL("modern.html#/billing", base).toString();
+  } catch {
+    return reply(req, { error: "The application return URL is not configured correctly." }, 503);
+  }
 
   const reference = `CA_${crypto.randomUUID().replaceAll("-", "")}`;
 
@@ -48,7 +55,7 @@ Deno.serve(async (req) => {
         amount: plan.price_kobo,
         currency: plan.currency,
         reference,
-        callback_url: appUrl,
+        callback_url: callbackUrl,
         metadata: { user_id: user.id, plan_id: plan.id },
         ...(plan.paystack_plan_code ? { plan: plan.paystack_plan_code } : {}),
       }),
