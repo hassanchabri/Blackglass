@@ -71,7 +71,12 @@ export default function BillingPage() {
 
   async function checkout(id: string) {
     setBusy(id); setError(''); setNotice('');
-    try { const result = await startCheckout(id); window.location.assign(result.authorization_url); }
+    try {
+      const result = await startCheckout(id);
+      const checkoutUrl = new URL(result.authorization_url);
+      if (checkoutUrl.protocol !== 'https:' || checkoutUrl.hostname !== 'checkout.paystack.com') throw new Error('The payment provider returned an unexpected checkout address.');
+      window.location.assign(checkoutUrl.toString());
+    }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to start checkout.'); setBusy(''); }
   }
 
