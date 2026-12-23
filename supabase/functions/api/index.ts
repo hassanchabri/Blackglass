@@ -54,23 +54,10 @@ Deno.serve(async (req) => {
 
   try {
     if (action === "scan") {
-      const url = typeof body?.url === "string" ? body.url.trim() : "";
-      const profile = ["passive", "standard", "advanced"].includes(body?.profile) ? body.profile : "passive";
-      const label = typeof body?.label === "string" ? body.label.slice(0, 120) : null;
-      const authorized = body?.authorized === true;
-      if (!url) return reply({ error: "Provide a url to scan." }, 400);
-      if (!authorized) {
-        return reply({ error: "Set authorized: true to confirm you own this target, or have explicit written authorization to test it." }, 400);
-      }
-
-      const { data: secretRow } = await db.schema("private").from("cron_secrets").select("value").eq("name", "scheduled_scan_runner").maybeSingle();
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/security-scan`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-service-secret": secretRow?.value ?? "" },
-        body: JSON.stringify({ url, profile, label, authorized: true, on_behalf_of: poolUserId }),
-      });
-      const json = await res.json().catch(() => ({}));
-      return reply(json, res.status);
+      return reply({
+        error: "Scanning is temporarily unavailable while the secure network egress proxy is being implemented.",
+        code: "SCANNER_EGRESS_NOT_READY",
+      }, 503);
     }
 
     if (action === "list_scans") {
