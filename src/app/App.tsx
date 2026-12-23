@@ -24,6 +24,7 @@ import AdminPage from '../features/admin/AdminPage';
 import AccountPage from '../features/account/AccountPage';
 import LegalPage from '../features/legal/LegalPage';
 import PublicHomePage from '../features/public/PublicHomePage';
+import StartupSequence from '../components/StartupSequence';
 
 export default function App() {
   return (
