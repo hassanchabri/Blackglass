@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useEffect, useState } from 'react';
 import {
   Activity, CalendarClock, CreditCard, FileText, LayoutDashboard, History,
   LogOut, Radar, Settings, Shield, Users, UserRound, Bug, BookOpen, Wrench, GraduationCap,
@@ -6,6 +7,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../features/auth/AuthProvider';
 import ThemeToggle from './ThemeToggle';
+import { loadBranding } from '../features/settings/settings.service';
 
 const navigation = [
   { heading: 'OPERATIONS', items: [
@@ -34,6 +36,21 @@ const navigation = [
 export default function AppShell() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [brandName, setBrandName] = useState('BLACKGLASS');
+  const [logoUrl, setLogoUrl] = useState('');
+
+  useEffect(() => {
+    const applyBranding = (branding: { brand_name?: string | null; accent_color?: string | null; logo_url?: string | null } | null) => {
+      setBrandName(branding?.brand_name || 'BLACKGLASS');
+      setLogoUrl(branding?.logo_url || '');
+      if (branding?.accent_color) document.documentElement.style.setProperty('--info', branding.accent_color);
+    };
+    let active = true;
+    loadBranding().then(data => { if (active) applyBranding(data); }).catch(() => undefined);
+    const onUpdate = (event: Event) => applyBranding((event as CustomEvent).detail ?? null);
+    window.addEventListener('blackglass:branding-updated', onUpdate);
+    return () => { active = false; window.removeEventListener('blackglass:branding-updated', onUpdate); };
+  }, []);
 
   async function signOut() {
     const { error } = await supabase.auth.signOut();
