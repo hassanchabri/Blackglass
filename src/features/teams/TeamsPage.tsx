@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Copy, RefreshCw, UserMinus, Users } from 'lucide-react';
 import { acceptTeamInvite, inviteTeamMember, listTeamMembers, removeTeamMember } from './teams.service';
 
 type Members = Awaited<ReturnType<typeof listTeamMembers>>;
 
 export default function TeamsPage() {
+  const location = useLocation();
   const [members, setMembers] = useState<Members>([]);
   const [email, setEmail] = useState('');
   const [token, setToken] = useState('');
@@ -22,6 +24,7 @@ export default function TeamsPage() {
   }, []);
 
   useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => { const invite = new URLSearchParams(location.search).get('invite'); if (invite) setToken(invite); }, [location.search]);
 
   async function createInvite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); setInviteUrl(''); setNotice('');
