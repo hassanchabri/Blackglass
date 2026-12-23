@@ -92,6 +92,7 @@ export default function SettingsPage() {
       </form>
       <div className="surface settings-panel">
         <div className="panel-heading"><div><KeyRound size={17} /><h3>API keys</h3></div></div>
+        <p className="form-description">API keys are server-side credentials. Never put them in browser code, public repositories or client-side applications.</p>
         <form className="inline-form" onSubmit={submitKey}><input required maxLength={80} placeholder="Key name" value={keyName} onChange={e => setKeyName(e.target.value)} /><button className="secondary-button" disabled={busy}><Plus size={14} /> Create key</button></form>
         {newKey && <div className="one-time-secret"><strong>Copy this key now. It will not be shown again.</strong><code>{newKey}</code><button className="secondary-button" type="button" onClick={() => void navigator.clipboard.writeText(newKey)}>Copy key</button></div>}
         {keys.map(item => <div className="settings-row" key={item.id}><span><strong>{item.name}</strong><small>{item.key_prefix} · {item.revoked ? 'Revoked' : 'Active'}</small></span>{!item.revoked && <button className="secondary-button" onClick={() => void revoke(item.id)} type="button"><Trash2 size={13} /> Revoke</button>}</div>)}
