@@ -1,0 +1,21 @@
+{
+  "id": "./",
+  "name": "BLACKGLASS Security Workspace",
+  "short_name": "BLACKGLASS",
+  "description": "An organised workspace for authorised security assessments, passive reconnaissance and responsible disclosure.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#121318",
+  "theme_color": "#121318",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
