@@ -35,6 +35,31 @@ async function sha256Hex(s: string): Promise<string> {
   return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+async function readJsonCapped(req: Request, maxBytes: number): Promise<any> {
+  const reader = req.body?.getReader();
+  if (!reader) return null;
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("Request body too large.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return reply("ok");
   if (req.method !== "POST") return reply({ error: "Method not allowed" }, 405);
@@ -58,7 +83,9 @@ Deno.serve(async (req) => {
   }
   await db.from("lab_api_keys").update({ last_used_at: new Date().toISOString() }).eq("id", keyRow.id);
 
-  const body = await req.json().catch(() => null);
+  let body: any;
+  try { body = await readJsonCapped(req, 16 * 1024); }
+  catch { return reply({ error: 'Request body is invalid or too large.' }, 413); }
   const action = typeof body?.action === "string" ? body.action : "";
 
   try {
