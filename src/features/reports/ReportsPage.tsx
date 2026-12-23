@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { RefreshCw } from 'lucide-react';
 import { listFindings, updateFindingStatus } from './reports.service';
 import { formatDate } from '../../lib/format';
@@ -35,7 +36,7 @@ export default function ReportsPage() {
         {!loading && findings.length === 0 && <p className="activity-empty">No findings have been recorded.</p>}
         {!loading && findings.map(item => (
           <article className="finding-row" key={item.id}>
-            <div className="finding-main"><strong>{item.title}</strong><small>{item.category} · {formatDate(item.created_at)}</small></div>
+            <div className="finding-main"><strong>{item.title}</strong><small>{item.category} · {formatDate(item.created_at)}</small><Link className="finding-report-link" to={"/workspace/reports/" + item.scan_id}>View assessment report</Link></div>
             <span className={'severity severity-' + item.severity}>{item.severity}</span>
             <select aria-label={'Status for ' + item.title} value={item.status} onChange={e => void changeStatus(item.id, e.target.value as 'new' | 'confirmed' | 'false_positive' | 'fixed')}>
               <option value="new">New</option><option value="confirmed">Confirmed</option><option value="false_positive">False positive</option><option value="fixed">Fixed</option>
