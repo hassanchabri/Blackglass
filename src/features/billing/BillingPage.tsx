@@ -69,7 +69,8 @@ export default function BillingPage() {
       {notice && <p className="form-success" role="status">{notice}</p>}
       <div className="surface billing-current">
         <div><span className="eyebrow">CURRENT PLAN</span><h3>{loading ? 'Loading…' : entitlement?.plan_id ?? 'Free'}</h3><p>{entitlement?.status ?? '—'}{entitlement?.current_period_end ? ' · Renews/ends ' + new Date(entitlement.current_period_end).toLocaleDateString() : ''}</p></div>
-        {entitlement?.is_recurring && <button className="secondary-button" disabled={!!busy} onClick={() => void subscription(entitlement.cancel_at_period_end ? 'resume' : 'cancel')}>{entitlement.cancel_at_period_end ? 'Resume plan' : 'Cancel renewal'}</button>}
+        {entitlement?.is_recurring && !entitlement.cancel_at_period_end && <button className="secondary-button" disabled={!!busy} onClick={() => void subscription('cancel')}>Cancel renewal</button>}
+        {entitlement?.cancel_at_period_end && <p className="billing-cancel-note">Renewal has been stopped. Access remains available until the current period ends; choose a plan again if you want to continue.</p>}
       </div>
       <div className="section-heading subheading"><div><span className="eyebrow">AVAILABLE</span><h2>Choose a plan or credit pack</h2></div></div>
       <div className="billing-plan-grid">
