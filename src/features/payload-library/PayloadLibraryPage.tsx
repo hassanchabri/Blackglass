@@ -5,10 +5,15 @@ import { getPayloadEntry, listPayloadEntries } from './payload-library.service';
 type Entry = { id: string; category: string; name: string; tier: string; risk: string; vulnerability: string };
 type Detail = Entry & { technical_explanation?: string; detection_methods?: string; prevention?: string; how_it_works?: string | null; authorized_testing_instructions?: string | null; expected_results?: string | null; educational_example?: string | null; locked: boolean };
 
+function readFavorites(): string[] {
+  try { const value: unknown = JSON.parse(localStorage.getItem('blackglass-payload-favorites') || '[]'); return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []; }
+  catch { return []; }
+}
+
 export default function PayloadLibraryPage() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [selected, setSelected] = useState<Detail | null>(null);
-  const [favorites, setFavorites] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('blackglass-payload-favorites') || '[]'); } catch { return []; } });
+  const [favorites, setFavorites] = useState<string[]>(readFavorites);
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('all');
   const [loading, setLoading] = useState(true);
