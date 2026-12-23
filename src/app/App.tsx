@@ -8,6 +8,9 @@ import VerifyEmailPage from '../features/auth/VerifyEmailPage';
 import ProtectedRoute from '../features/auth/ProtectedRoute';
 import DashboardPage from '../features/dashboard/DashboardPage';
 import AssessmentsPage from '../features/scanning/AssessmentsPage';
+import ScanHistoryPage from '../features/scanning/ScanHistoryPage';
+import ScanReportPage from '../features/scanning/ScanReportPage';
+import LearningLabPage from '../features/learning-lab/LearningLabPage';
 import ReconnaissancePage from '../features/reconnaissance/ReconnaissancePage';
 import ReportsPage from '../features/reports/ReportsPage';
 import SettingsPage from '../features/settings/SettingsPage';
@@ -35,11 +38,14 @@ export default function App() {
         <Route path="/workspace" element={<AppShell />}>
           <Route index element={<DashboardPage />} />
           <Route path="assessments" element={<AssessmentsPage />} />
+          <Route path="scan-history" element={<ScanHistoryPage />} />
+          <Route path="reports/:scanId" element={<ScanReportPage />} />
           <Route path="reconnaissance" element={<ReconnaissancePage />} />
           <Route path="reports" element={<ReportsPage />} />
           <Route path="scheduling" element={<SchedulingPage />} />
           <Route path="team" element={<TeamsPage />} />
           <Route path="payload-library" element={<PayloadLibraryPage />} />
+          <Route path="learning-lab" element={<LearningLabPage />} />
           <Route path="bug-bounty" element={<BugBountyPage />} />
           <Route path="billing" element={<BillingPage />} />
           <Route path="account" element={<AccountPage />} />
