@@ -1,27 +1,46 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import AppShell from '../components/AppShell';
-import PlaceholderPage from '../components/PlaceholderPage';
 import SignInPage from '../features/auth/SignInPage';
 import SignUpPage from '../features/auth/SignUpPage';
+import ForgotPasswordPage from '../features/auth/ForgotPasswordPage';
+import ResetPasswordPage from '../features/auth/ResetPasswordPage';
 import ProtectedRoute from '../features/auth/ProtectedRoute';
 import DashboardPage from '../features/dashboard/DashboardPage';
 import AssessmentsPage from '../features/scanning/AssessmentsPage';
 import ReconnaissancePage from '../features/reconnaissance/ReconnaissancePage';
 import ReportsPage from '../features/reports/ReportsPage';
 import SettingsPage from '../features/settings/SettingsPage';
+import SchedulingPage from '../features/scheduling/SchedulingPage';
+import TeamsPage from '../features/teams/TeamsPage';
+import PayloadLibraryPage from '../features/payload-library/PayloadLibraryPage';
+import BugBountyPage from '../features/bug-bounty/BugBountyPage';
+import BillingPage from '../features/billing/BillingPage';
+import AdminPage from '../features/admin/AdminPage';
+import AccountPage from '../features/account/AccountPage';
+import LegalPage from '../features/legal/LegalPage';
 
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<SignInPage />} />
       <Route path="/signup" element={<SignUpPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
+      <Route path="/legal/:kind" element={<LegalPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route index element={<DashboardPage />} />
           <Route path="assessments" element={<AssessmentsPage />} />
           <Route path="reconnaissance" element={<ReconnaissancePage />} />
           <Route path="reports" element={<ReportsPage />} />
+          <Route path="scheduling" element={<SchedulingPage />} />
+          <Route path="team" element={<TeamsPage />} />
+          <Route path="payload-library" element={<PayloadLibraryPage />} />
+          <Route path="bug-bounty" element={<BugBountyPage />} />
+          <Route path="billing" element={<BillingPage />} />
+          <Route path="account" element={<AccountPage />} />
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="admin" element={<AdminPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Route>
