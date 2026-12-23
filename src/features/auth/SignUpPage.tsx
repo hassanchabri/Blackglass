@@ -36,7 +36,7 @@ export default function SignUpPage() {
         <label className="terms-check"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} required /> I agree to the <Link to="/legal/terms">Terms of Service</Link> and <Link to="/legal/privacy">Privacy Policy</Link>.</label>
         {error && <p className="form-error" role="alert">{error}</p>}
         {message && <p className="form-success" role="status">{message}</p>}
-        <button className="submit-button" type="submit" disabled={busy || !accepted || password.length < 10 || !/[A-Za-z]/.test(password) || !/\\d/.test(password)}>{busy ? 'Creating account…' : 'Create account'}</button>
+        <button className="submit-button" type="submit" disabled={busy || !accepted || password.length < 10 || !/[A-Za-z]/.test(password) || !/\d/.test(password)}>{busy ? 'Creating account…' : 'Create account'}</button>
         <p className="auth-copy">Already registered? <Link to="/login">Sign in</Link></p>
       </form>
     </main>
