@@ -8,22 +8,22 @@ import { useAuth } from '../features/auth/AuthProvider';
 
 const navigation = [
   { heading: 'OPERATIONS', items: [
-    { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
-    { to: '/assessments', label: 'Assessments', icon: Shield },
-    { to: '/reconnaissance', label: 'Reconnaissance', icon: Radar },
-    { to: '/reports', label: 'Reports & findings', icon: FileText },
-    { to: '/scheduling', label: 'Schedules', icon: CalendarClock },
+    { to: '/workspace', label: 'Overview', icon: LayoutDashboard, end: true },
+    { to: '/workspace/assessments', label: 'Assessments', icon: Shield },
+    { to: '/workspace/reconnaissance', label: 'Reconnaissance', icon: Radar },
+    { to: '/workspace/reports', label: 'Reports & findings', icon: FileText },
+    { to: '/workspace/scheduling', label: 'Schedules', icon: CalendarClock },
   ] },
   { heading: 'RESOURCES', items: [
-    { to: '/payload-library', label: 'Knowledge library', icon: BookOpen },
-    { to: '/bug-bounty', label: 'Bug bounty', icon: Bug },
-    { to: '/team', label: 'Team', icon: Users },
+    { to: '/workspace/payload-library', label: 'Knowledge library', icon: BookOpen },
+    { to: '/workspace/bug-bounty', label: 'Bug bounty', icon: Bug },
+    { to: '/workspace/team', label: 'Team', icon: Users },
   ] },
   { heading: 'ACCOUNT', items: [
-    { to: '/billing', label: 'Plans & billing', icon: CreditCard },
-    { to: '/account', label: 'Profile & security', icon: UserRound },
-    { to: '/settings', label: 'Workspace settings', icon: Settings },
-    { to: '/admin', label: 'Administration', icon: Wrench },
+    { to: '/workspace/billing', label: 'Plans & billing', icon: CreditCard },
+    { to: '/workspace/account', label: 'Profile & security', icon: UserRound },
+    { to: '/workspace/settings', label: 'Workspace settings', icon: Settings },
+    { to: '/workspace/admin', label: 'Administration', icon: Wrench },
   ] },
 ];
 
@@ -39,7 +39,7 @@ export default function AppShell() {
   return (
     <div className="application">
       <aside className="sidebar">
-        <NavLink className="brand" to="/" aria-label="BLACKGLASS home">
+        <NavLink className="brand" to="/workspace" aria-label="BLACKGLASS workspace">
           <span className="brand-mark"><Activity size={18} /></span>
           <span><strong>BLACKGLASS</strong><small>SECURITY WORKSPACE</small></span>
         </NavLink>
