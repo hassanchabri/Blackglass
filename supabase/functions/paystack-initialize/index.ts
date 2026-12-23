@@ -41,6 +41,7 @@ Deno.serve(async (req) => {
   const ins = await db.from("payment_transactions").insert({
     user_id: user.id, plan_id: plan.id, reference,
     amount_kobo: plan.price_kobo, currency: plan.currency, status: "pending",
+    metadata: { plan_name: plan.name, kind: plan.kind, lab_credit_amount: plan.lab_credit_amount ?? null, billing_interval: plan.billing_interval ?? null },
   });
   if (ins.error) {
     console.error(ins.error);
