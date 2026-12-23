@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
   let callbackUrl: string;
   try {
     const base = appUrl.endsWith("/") ? appUrl : appUrl + "/";
-    callbackUrl = new URL("modern.html#/billing", base).toString();
+    callbackUrl = new URL("index.html#/workspace/billing", base).toString();
   } catch {
     return reply(req, { error: "The application return URL is not configured correctly." }, 503);
   }
