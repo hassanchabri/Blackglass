@@ -128,7 +128,7 @@ export async function applyVerified(
   if (plan?.kind === "lab_credits") {
     const { data: result, error } = await db.rpc("fulfill_lab_credit_purchase_verified", {
       p_reference: reference,
-      p_amount_kobo: Number(d.amount),
+      p_amount_kobo: Number.isSafeInteger(d.amount) ? d.amount : null,
       p_currency: String(d.currency ?? ""),
       p_channel: d.channel ?? null,
       p_paid_at: d.paid_at ?? null,
@@ -144,8 +144,6 @@ export async function applyVerified(
     }
     return { status: "failed", plan_id: tx.plan_id };
   }
-
-  if (tx.status === "success") return { status: "success", plan_id: tx.plan_id };
 
   const { data: before } = await db.from("subscriptions")
     .select("plan_id, provider_subscription_code, provider_email_token")
