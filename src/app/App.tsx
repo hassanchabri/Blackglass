@@ -8,6 +8,7 @@ import VerifyEmailPage from '../features/auth/VerifyEmailPage';
 import ProtectedRoute from '../features/auth/ProtectedRoute';
 import DashboardPage from '../features/dashboard/DashboardPage';
 import AssessmentsPage from '../features/scanning/AssessmentsPage';
+import AttackCenterPage from '../features/scanning/AttackCenterPage';
 import ScanHistoryPage from '../features/scanning/ScanHistoryPage';
 import ScanReportPage from '../features/scanning/ScanReportPage';
 import LearningLabPage from '../features/learning-lab/LearningLabPage';
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="/workspace" element={<AppShell />}>
           <Route index element={<DashboardPage />} />
           <Route path="assessments" element={<AssessmentsPage />} />
+          <Route path="attack-center" element={<AttackCenterPage />} />
           <Route path="scan-history" element={<ScanHistoryPage />} />
           <Route path="reports/:scanId" element={<ScanReportPage />} />
           <Route path="reconnaissance" element={<ReconnaissancePage />} />
