@@ -1,11 +1,11 @@
 # Database migrations
 
-The SQL files in this directory are ordered by their timestamp prefixes and represent the schema changes applied to the BLACKGLASS database.
+The SQL files are ordered by their timestamp prefixes. They describe the database schema and access-control changes required by BLACKGLASS.
 
-Apply migrations in order to a fresh development database. Do not replay them against an existing production database that already has these versions recorded.
+Apply them in order to a fresh development database. Do not replay them against an existing database that already records these migration versions.
 
-The initial administrator assignment is intentionally not included as an email address in the migration history. Grant administrator access only after verifying the intended account through a controlled operator process.
+Review every migration before applying it to a live project. The initial administrator role must be assigned only after the intended operator account has been verified through a controlled process.
 
-The scheduled-scan migration generates its shared runner secret inside the private database schema. The cron job reads that value at execution time; the secret is not stored in source control.
+Scheduled assessment execution is deliberately not installed. It must remain disabled until a network egress layer can pin DNS resolution to the connected address and block private, loopback and metadata destinations.
 
-Payment-provider credentials and server-side service credentials belong in the function environment, never in frontend variables or committed files.
+Payment-provider credentials and service-role credentials belong in server-side function configuration. Never place them in browser variables or commit them to source control.
