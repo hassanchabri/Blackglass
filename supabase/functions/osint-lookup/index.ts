@@ -284,20 +284,11 @@ async function lookupCertsAndSubdomains(domain: string, log: (m: string) => void
   }
 }
 
-async function lookupSecurityContact(domain: string, log: (m: string) => void): Promise<Section<{ url: string; contacts: string[] }>> {
-  const candidates = [`https://${domain}/.well-known/security.txt`, `https://${domain}/security.txt`, `http://${domain}/.well-known/security.txt`];
-  for (const url of candidates) {
-    const r = await safeFetch(url);
-    if ("error" in r) { log(`security.txt at ${url} — ${r.error}`); continue; }
-    if (r.res.status === 200) {
-      const text = await readCapped(r.res);
-      const contacts = [...text.matchAll(/^Contact:\s*(.+)$/gim)].map((m) => m[1].trim());
-      log(`security.txt found at ${url}`);
-      return { status: "ok", data: { url, contacts } };
-    }
-    log(`security.txt at ${url} — HTTP ${r.res.status}`);
-  }
-  return { status: "unavailable", reason: "No security.txt file was found (checked /.well-known/security.txt and /security.txt)." };
+async function lookupSecurityContact(_domain: string, _log: (message: string) => void): Promise<Section<{ url: string; contacts: string[] }>> {
+  // Direct target HTTP requests are intentionally disabled until the platform
+  // has a DNS-pinning egress proxy. DNS, RDAP and certificate-transparency
+  // lookups below use resolver/provider endpoints rather than fetching targets.
+  return { status: "unavailable", reason: "Direct security.txt retrieval is paused until secure network egress is available." };
 }
 
 /* ---------------------- main handler ---------------------- */
