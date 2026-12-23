@@ -27,11 +27,11 @@ begin
     return;
   end if;
 
-  insert into private.request_limits (user_id, action, next_allowed_at)
+  insert into private.request_limits as existing (user_id, action, next_allowed_at)
   values (p_user, 'osint_lookup', now() + interval '8 seconds')
   on conflict (user_id, action)
   do update set next_allowed_at = excluded.next_allowed_at
-  where private.request_limits.next_allowed_at <= now()
+  where existing.next_allowed_at <= now()
   returning user_id into v_reserved;
 
   if v_reserved is not null then
