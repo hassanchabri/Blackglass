@@ -18,7 +18,15 @@ Deno.serve(async (req) => {
     .select("id, status, plan_id")
     .eq("reference", reference).eq("user_id", auth.user.id).maybeSingle();
   if (!tx) return reply(req, { error: "Payment not found." }, 404);
-  if (tx.status === "success") return reply(req, { status: "success", plan_id: tx.plan_id });
+  const { data: reservation, error: rateError } = await db.rpc("lab_reserve_payment_verify", { p_user: auth.user.id });
+  if (rateError) {
+    console.error("payment verification rate limit failed", rateError);
+    return reply(req, { error: "Payment verification is temporarily unavailable." }, 503);
+  }
+  const rate = reservation?.[0];
+  if (!rate || !rate.allowed) {
+    return reply(req, { error: `Please wait ${rate?.retry_after_seconds ?? 3} second(s) before checking this payment again.` }, 429);
+  }
 
   try {
     const verified = await verifyWithPaystack(reference);
