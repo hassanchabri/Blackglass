@@ -1,10 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from './AuthProvider';
 
 export default function VerifyEmailPage() {
   const { user } = useAuth();
+  const navigate = useNavigate();
+  useEffect(() => { if (user?.email_confirmed_at) navigate('/workspace', { replace: true }); }, [user?.email_confirmed_at, navigate]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
