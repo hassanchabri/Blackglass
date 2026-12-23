@@ -148,13 +148,13 @@ revoke select on public.lab_webhooks from authenticated;
 grant select (id, user_id, url, active, created_at, last_delivery_at, last_status)
   on public.lab_webhooks to authenticated;
 revoke insert on public.lab_webhooks from authenticated;
-grant insert (url, active) on public.lab_webhooks to authenticated;
 revoke update on public.lab_webhooks from authenticated;
 grant update (active) on public.lab_webhooks to authenticated;
 
 revoke select on public.lab_api_keys from authenticated;
 grant select (id, user_id, name, key_prefix, revoked, created_at, last_used_at)
   on public.lab_api_keys to authenticated;
+revoke insert on public.lab_api_keys from authenticated;
 revoke update on public.lab_api_keys from authenticated;
 grant update (revoked) on public.lab_api_keys to authenticated;
 
