@@ -21,7 +21,13 @@ export default function SignInPage() {
 
   return (
     <main className="auth-layout">
-      <section className="auth-visual" style={{ backgroundImage: `linear-gradient(90deg, rgba(5,10,12,.2), rgba(5,10,12,.82)), url(${import.meta.env.BASE_URL}login-workspace.jpg)` }}>
+      <section className="auth-visual" style={{ backgroundImage: `linear-gradient(90deg, rgba(5,10,12,.12), rgba(5,10,12,.58)), url(${import.meta.env.BASE_URL}login-workspace.jpg)` }}>
+        <div className="auth-laptop-display" aria-live="polite" aria-label="Live preview of login details">
+          <span>BLACKGLASS // SECURE LOGIN</span>
+          <p className="laptop-email">{email.trim() || 'awaiting email input...'}</p>
+          <p className="laptop-password">{password ? 'PASSWORD: ••••••••' : 'PASSWORD: —'}</p>
+          <i />
+        </div>
         <div className="auth-visual-copy">
           <span className="eyebrow">BLACKGLASS / SECURITY WORKSPACE</span>
           <h2>Think clearly.<br /><em>Defend responsibly.</em></h2>
