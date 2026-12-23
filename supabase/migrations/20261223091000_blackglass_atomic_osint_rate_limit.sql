@@ -89,3 +89,42 @@ $$;
 
 revoke all on function public.lab_reserve_api_request(uuid) from public, anon, authenticated;
 grant execute on function public.lab_reserve_api_request(uuid) to service_role;
+
+
+create or replace function public.lab_reserve_payment_verify(p_user uuid)
+returns table(allowed boolean, retry_after_seconds integer)
+language plpgsql
+security definer
+set search_path = pg_catalog, public, private
+as $$
+declare
+  v_reserved uuid;
+  v_next timestamptz;
+begin
+  if p_user is null then
+    return query select false, 3;
+    return;
+  end if;
+
+  insert into private.request_limits (user_id, action, next_allowed_at)
+  values (p_user, 'payment_verify', now() + interval '3 seconds')
+  on conflict (user_id, action)
+  do update set next_allowed_at = excluded.next_allowed_at
+  where private.request_limits.next_allowed_at <= now()
+  returning user_id into v_reserved;
+
+  if v_reserved is not null then
+    return query select true, 0;
+    return;
+  end if;
+
+  select next_allowed_at into v_next
+    from private.request_limits
+   where user_id = p_user and action = 'payment_verify';
+
+  return query select false, greatest(1, ceil(extract(epoch from (v_next - now())))::integer);
+end;
+$$;
+
+revoke all on function public.lab_reserve_payment_verify(uuid) from public, anon, authenticated;
+grant execute on function public.lab_reserve_payment_verify(uuid) to service_role;
