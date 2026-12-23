@@ -31,6 +31,7 @@ export default function DashboardPage() {
         <span className="muted-label">Live account data</span>
       </div>
       {error && <div className="surface notice-error" role="alert">{error}</div>}
+      <div className="surface migration-warning"><ShieldCheck size={18} /><div><strong>Assessment execution is temporarily paused</strong><p>Account records, findings, billing, reconnaissance and other workspace areas are being migrated. New scans remain disabled until the secure network egress layer is ready.</p></div></div>
       <div className="metric-grid">
         <article className="surface metric-card"><span>Paid scan credits</span><strong>{loading ? '—' : overview?.credits?.paid_credits ?? 0}</strong></article>
         <article className="surface metric-card"><span>Free scan used</span><strong>{loading ? '—' : overview?.credits?.free_scan_used ? 'Yes' : 'No'}</strong></article>
