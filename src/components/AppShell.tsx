@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
-  Activity, CalendarClock, CreditCard, FileText, FlaskConical, LayoutDashboard,
-  LogOut, Radar, Settings, Shield, ShieldCheck, Users, UserRound, Bug, BookOpen, Wrench,
+  Activity, CalendarClock, CreditCard, FileText, LayoutDashboard,
+  LogOut, Radar, Settings, Shield, Users, UserRound, Bug, BookOpen, Wrench,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../features/auth/AuthProvider';
