@@ -15,6 +15,7 @@ export default function SettingsPage() {
   const [keyName, setKeyName] = useState('');
   const [hookUrl, setHookUrl] = useState('');
   const [newKey, setNewKey] = useState('');
+  const [newWebhookSecret, setNewWebhookSecret] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -54,8 +55,8 @@ export default function SettingsPage() {
   }
 
   async function submitWebhook(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError('');
-    try { await addWebhook(hookUrl.trim()); setHookUrl(''); await refresh(); }
+    event.preventDefault(); setBusy(true); setError(''); setNewWebhookSecret('');
+    try { const created = await addWebhook(hookUrl.trim()); setNewWebhookSecret(created.secret); setHookUrl(''); await refresh(); }
     catch (reason) { setError(reason instanceof Error ? reason.message : 'Could not add webhook.'); }
     finally { setBusy(false); }
   }
@@ -92,12 +93,14 @@ export default function SettingsPage() {
       <div className="surface settings-panel">
         <div className="panel-heading"><div><KeyRound size={17} /><h3>API keys</h3></div></div>
         <form className="inline-form" onSubmit={submitKey}><input required maxLength={80} placeholder="Key name" value={keyName} onChange={e => setKeyName(e.target.value)} /><button className="secondary-button" disabled={busy}><Plus size={14} /> Create key</button></form>
-        {newKey && <div className="one-time-secret"><strong>Copy this key now. It will not be shown again.</strong><code>{newKey}</code></div>}
+        {newKey && <div className="one-time-secret"><strong>Copy this key now. It will not be shown again.</strong><code>{newKey}</code><button className="secondary-button" type="button" onClick={() => void navigator.clipboard.writeText(newKey)}>Copy key</button></div>}
         {keys.map(item => <div className="settings-row" key={item.id}><span><strong>{item.name}</strong><small>{item.key_prefix} · {item.revoked ? 'Revoked' : 'Active'}</small></span>{!item.revoked && <button className="secondary-button" onClick={() => void revoke(item.id)} type="button"><Trash2 size={13} /> Revoke</button>}</div>)}
         {!keys.length && <p className="activity-empty">No API keys created.</p>}
       </div>
       <div className="surface settings-panel">
         <div className="panel-heading"><div><Webhook size={17} /><h3>Webhooks</h3></div></div>
+        <p className="form-description">Webhook delivery is paused until secure outbound networking is enabled. The signing secret is shown once when you create an endpoint.</p>
+        {newWebhookSecret && <div className="one-time-secret"><strong>Copy this signing secret now. It cannot be retrieved later.</strong><code>{newWebhookSecret}</code><button className="secondary-button" type="button" onClick={() => void navigator.clipboard.writeText(newWebhookSecret)}>Copy signing secret</button></div>}
         <form className="inline-form" onSubmit={submitWebhook}><input required type="url" placeholder="https://your-endpoint.example/webhook" value={hookUrl} onChange={e => setHookUrl(e.target.value)} /><button className="secondary-button" disabled={busy}><Plus size={14} /> Add endpoint</button></form>
         {hooks.map(item => <div className="settings-row" key={item.id}><span><strong>{item.url}</strong><small>{item.last_status ?? 'No deliveries yet'}</small></span><div className="row-actions"><label className="toggle-line"><input type="checkbox" checked={item.active} onChange={e => void toggleHook(item.id, e.target.checked)} /> Active</label><button className="secondary-button" onClick={() => void removeHook(item.id)} type="button" aria-label="Delete webhook"><Trash2 size={13} /></button></div></div>)}
         {!hooks.length && <p className="activity-empty">No webhook endpoints configured.</p>}
