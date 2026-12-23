@@ -393,3 +393,7 @@ html[data-theme="light"] { color-scheme: light; }
 
 .favorite-button { justify-self: start; }
 .billing-cancel-note { max-width: 360px; color: var(--mu); font-size: 10px; line-height: 1.6; }
+
+.payment-check { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; margin-bottom: 12px; }
+.payment-check span { color: var(--mu); font-size: 10px; overflow-wrap: anywhere; }
+.payment-check code { color: var(--tx); font: 10px var(--mono); }
