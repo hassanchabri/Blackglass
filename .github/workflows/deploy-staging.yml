@@ -1,0 +1,57 @@
+name: Deploy BLACKGLASS staging
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: blackglass-staging-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out staging branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Test
+        run: npm test
+
+      - name: Build staging frontend
+        env:
+          GITHUB_PAGES: 'true'
+          VITE_SUPABASE_URL: https://mwfwyaylduumakeswfaz.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_H_gn3JCjvEwJX82NoR_ygA_dqmaxUb6
+        run: npm run build
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload staging artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+      - name: Deploy staging preview
+        id: deployment
+        uses: actions/deploy-pages@v4

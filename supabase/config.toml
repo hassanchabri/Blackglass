@@ -1,0 +1,28 @@
+project_id = "blackglass"
+
+[functions.security-scan]
+verify_jwt = false
+
+[functions.osint-lookup]
+verify_jwt = false
+
+[functions.admin-api]
+verify_jwt = true
+
+[functions.api]
+verify_jwt = false
+
+[functions.scheduled-scan-runner]
+verify_jwt = false
+
+[functions.paystack-initialize]
+verify_jwt = true
+
+[functions.paystack-verify]
+verify_jwt = true
+
+[functions.paystack-cancel]
+verify_jwt = true
+
+[functions.paystack-webhook]
+verify_jwt = false

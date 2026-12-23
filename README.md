@@ -1,39 +1,55 @@
 # BLACKGLASS
 
-BLACKGLASS is a security assessment workspace designed to help authorised security professionals organise testing activities, review findings and document results.
+BLACKGLASS is a security operations workspace for authorised website assessments, passive reconnaissance, vulnerability findings, technical reporting and responsible disclosure.
+
+The application is built with React and TypeScript. Its interface is organised around clear workflows, account-level access controls and evidence-backed security records.
 
 ## Product areas
 
-- **Assessment workspace** — manage security assessment activity from a central interface.
-- **Reconnaissance** — organise information gathered during authorised assessments.
-- **Findings and reports** — review observations and maintain assessment records.
-- **Scheduling** — organise recurring assessment work.
-- **Account management** — manage access to the application.
-- **Administration** — provide controlled application-management functions for authorised administrators.
+- **Workspace overview** — account activity, assessment history and plan information.
+- **Assessments** — authorised assessment records and findings.
+- **Reconnaissance** — passive DNS, registration and certificate-transparency lookups.
+- **Reports** — review findings, evidence, severity and remediation status.
+- **Knowledge library** — educational vulnerability references, detection guidance and prevention.
+- **Bug bounty programmes** — programme details and explicit in-scope / out-of-scope assets.
+- **Team management** — invitations and shared workspace access.
+- **Billing and account** — subscriptions, credit packs, payment history, profile and session controls.
+- **Administration** — restricted account-management operations.
 
-Features available to an account depend on its permissions and the services enabled for the application.
+## Development
 
-## Design principles
+Requirements: Node.js 24 or newer.
 
-BLACKGLASS uses a restrained dark interface with an optional light theme. The visual language is built around clear hierarchy, readable technical information and consistent status indicators.
+Install dependencies:
 
-Changes to the interface should preserve the established visual identity and remain usable on both desktop and mobile screens.
+\`\`\`bash
+npm ci
+\`\`\`
 
-## Responsible use
+Create a local .env file from .env.example and provide the public Supabase URL and publishable key. Keep server credentials, payment-provider secrets and service-role keys out of browser code and source control.
 
-BLACKGLASS is intended for systems that the operator owns or is explicitly authorised to assess. Users are responsible for respecting assessment scope, service rules and applicable laws. A confirmation in the interface does not grant permission to test a system.
+Start the application:
 
-## Project status
+\`\`\`bash
+npm run dev
+\`\`\`
 
-BLACKGLASS is under active development. Features and workflows may change as the application is improved.
+Validate changes before submitting them:
 
-## Contributing
+\`\`\`bash
+npm run typecheck
+npm test
+npm run build
+\`\`\`
 
-Before proposing a change:
+## Security
 
-1. Review the existing behaviour and visual conventions.
-2. Keep changes focused and avoid duplicating existing functionality.
-3. Validate affected user flows before submitting the change.
-4. Do not commit credentials, access tokens, private keys, customer data or other sensitive information.
+BLACKGLASS must only be used against systems the operator owns or has explicit permission to assess. Follow the written scope, rules of engagement and applicable law. A checkbox or statement in the interface is not proof of authorisation.
 
-For security-sensitive issues, do not publish exploit details or private user data in a public issue. Contact the project maintainer through an appropriate private channel.
+Browser-side checks are not security boundaries. Access control, account ownership, payment verification and privileged operations must be enforced by the backend and database policies.
+
+Live scanning and scheduled scan execution are intentionally disabled in this migration until a network egress layer can pin DNS resolution to the connected address and enforce private-address protections. Do not re-enable those operations by simply restoring the previous fetch-based scanner.
+
+## Release discipline
+
+Keep credentials outside the repository. Review database migrations and backend changes before applying them to a live project. Run the automated checks and verify authentication, billing, access controls and account isolation in a staging environment before release.

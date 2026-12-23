@@ -1,0 +1,2 @@
+-- Scheduled execution is intentionally not installed.
+-- It must remain disabled until the scanner uses DNS-pinned network egress.
