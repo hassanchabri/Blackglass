@@ -16,7 +16,7 @@ export default function SignInPage() {
     const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (authError) { setError(authError.message); return; }
-    navigate('/', { replace: true });
+    navigate('/workspace', { replace: true });
   }
 
   return (
