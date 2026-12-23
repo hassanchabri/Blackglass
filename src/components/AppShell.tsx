@@ -1,14 +1,30 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Activity, FileText, LayoutDashboard, LogOut, Radar, Settings, Shield } from 'lucide-react';
+import {
+  Activity, CalendarClock, CreditCard, FileText, FlaskConical, LayoutDashboard,
+  LogOut, Radar, Settings, Shield, ShieldCheck, Users, UserRound, Bug, BookOpen, Wrench,
+} from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../features/auth/AuthProvider';
 
 const navigation = [
-  { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/assessments', label: 'Assessments', icon: Shield },
-  { to: '/reconnaissance', label: 'Reconnaissance', icon: Radar },
-  { to: '/reports', label: 'Reports', icon: FileText },
-  { to: '/settings', label: 'Settings', icon: Settings },
+  { heading: 'OPERATIONS', items: [
+    { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
+    { to: '/assessments', label: 'Assessments', icon: Shield },
+    { to: '/reconnaissance', label: 'Reconnaissance', icon: Radar },
+    { to: '/reports', label: 'Reports & findings', icon: FileText },
+    { to: '/scheduling', label: 'Schedules', icon: CalendarClock },
+  ] },
+  { heading: 'RESOURCES', items: [
+    { to: '/payload-library', label: 'Knowledge library', icon: BookOpen },
+    { to: '/bug-bounty', label: 'Bug bounty', icon: Bug },
+    { to: '/team', label: 'Team', icon: Users },
+  ] },
+  { heading: 'ACCOUNT', items: [
+    { to: '/billing', label: 'Plans & billing', icon: CreditCard },
+    { to: '/account', label: 'Profile & security', icon: UserRound },
+    { to: '/settings', label: 'Workspace settings', icon: Settings },
+    { to: '/admin', label: 'Administration', icon: Wrench },
+  ] },
 ];
 
 export default function AppShell() {
@@ -27,13 +43,15 @@ export default function AppShell() {
           <span className="brand-mark"><Activity size={18} /></span>
           <span><strong>BLACKGLASS</strong><small>SECURITY WORKSPACE</small></span>
         </NavLink>
-        <p className="nav-caption">WORKSPACE</p>
         <nav className="primary-nav" aria-label="Main navigation">
-          {navigation.map(({ to, label, icon: Icon, end }) => (
-            <NavLink key={to} to={to} end={end}>
-              <Icon size={17} strokeWidth={1.8} /><span>{label}</span>
-            </NavLink>
-          ))}
+          {navigation.map(group => <div className="nav-group" key={group.heading}>
+            <p className="nav-caption">{group.heading}</p>
+            {group.items.map(({ to, label, icon: Icon, end }) => (
+              <NavLink key={to} to={to} end={end}>
+                <Icon size={16} strokeWidth={1.8} /><span>{label}</span>
+              </NavLink>
+            ))}
+          </div>)}
         </nav>
         <div className="sidebar-foot">
           <span className="status-dot" />
