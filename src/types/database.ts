@@ -164,7 +164,6 @@ export type Database = {
         Row: {
           created_at: string
           id: string
-          key_hash: string
           key_prefix: string
           last_used_at: string | null
           name: string
@@ -185,7 +184,6 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
-          key_hash?: string
           key_prefix?: string
           last_used_at?: string | null
           name?: string
@@ -569,20 +567,17 @@ export type Database = {
           id: string
           last_delivery_at: string | null
           last_status: string | null
-          secret: string
           url: string
           user_id: string
         }
-        ComputedFields: never
         Insert: {
           active?: boolean
           created_at?: string
           id?: string
           last_delivery_at?: string | null
           last_status?: string | null
-          secret?: string
           url: string
-          user_id: string
+          user_id?: string
         }
         Update: {
           active?: boolean
@@ -590,7 +585,6 @@ export type Database = {
           id?: string
           last_delivery_at?: string | null
           last_status?: string | null
-          secret?: string
           url?: string
           user_id?: string
         }
