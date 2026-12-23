@@ -5,11 +5,13 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../features/auth/AuthProvider';
+import ThemeToggle from './ThemeToggle';
 
 const navigation = [
   { heading: 'OPERATIONS', items: [
     { to: '/workspace', label: 'Overview', icon: LayoutDashboard, end: true },
     { to: '/workspace/assessments', label: 'Assessments', icon: Shield },
+    { to: '/workspace/attack-center', label: 'Attack centre', icon: Shield },
     { to: '/workspace/scan-history', label: 'Scan history', icon: History },
     { to: '/workspace/reconnaissance', label: 'Reconnaissance', icon: Radar },
     { to: '/workspace/reports', label: 'Reports & findings', icon: FileText },
@@ -64,7 +66,7 @@ export default function AppShell() {
       <main className="content">
         <header className="content-header">
           <div><span className="eyebrow">BLACKGLASS / WORKSPACE</span><h1>Security operations</h1></div>
-          <span className="environment">MIGRATION PREVIEW</span>
+          <div className="header-actions"><ThemeToggle /><span className="environment">SECURITY WORKSPACE</span></div>
         </header>
         <Outlet />
       </main>
