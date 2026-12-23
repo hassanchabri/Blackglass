@@ -4,9 +4,11 @@ on:
   push:
     branches:
       - architecture/react-typescript-foundation
+      - feature/pwa-installable-app
   pull_request:
     branches:
       - main
+      - architecture/react-typescript-foundation
 
 permissions:
   contents: read
