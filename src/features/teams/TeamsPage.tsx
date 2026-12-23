@@ -31,7 +31,7 @@ export default function TeamsPage() {
     try {
       const value = await inviteTeamMember(email);
       const inviteToken = String(value);
-      setInviteUrl(window.location.origin + window.location.pathname + '#/team?invite=' + encodeURIComponent(inviteToken));
+      setInviteUrl(window.location.origin + window.location.pathname + '#/workspace/team?invite=' + encodeURIComponent(inviteToken));
       setEmail('');
       setNotice('Invitation created. Share the link only with the invited email address.');
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Unable to create invitation.'); }
