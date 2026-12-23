@@ -1,5 +1,30 @@
 import { admin, applyVerified, verifyWithPaystack } from "./lib.ts";
 
+async function readTextCapped(req: Request, maxBytes: number): Promise<string> {
+  const reader = req.body?.getReader();
+  if (!reader) return "";
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel();
+        throw new Error("Webhook payload too large.");
+      }
+      chunks.push(value);
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder().decode(bytes);
+}
+
 async function validSignature(raw: string, signature: string, secret: string): Promise<boolean> {
   if (!signature) return false;
   const key = await crypto.subtle.importKey(
@@ -20,7 +45,9 @@ Deno.serve(async (req) => {
   const secret = Deno.env.get("PAYSTACK_SECRET_KEY");
   if (!secret) return new Response("Not configured", { status: 503 });
 
-  const raw = await req.text();
+  let raw: string;
+  try { raw = await readTextCapped(req, 128 * 1024); }
+  catch { return new Response('Payload too large', { status: 413 }); }
   const ok = await validSignature(raw, req.headers.get("x-paystack-signature") ?? "", secret);
   if (!ok) return new Response("Invalid signature", { status: 401 });
 
