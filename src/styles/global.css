@@ -376,3 +376,14 @@ button, input, textarea, select { font: inherit; }
   .report-cover, .report-finding { color: #111 !important; background: #fff !important; }
   .report-cover p, .report-field p, .finding-explanation { color: #333 !important; }
 }
+
+
+.theme-toggle { display: inline-grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 8px; color: var(--tx); background: var(--s1); cursor: pointer; }
+.theme-toggle:hover { border-color: var(--info); color: var(--info); }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+.attack-center-panel { max-width: 760px; padding: 23px; }
+.attack-center-panel h3 { margin: 8px 0 13px; font-size: 16px; }
+.attack-center-panel ul { display: grid; gap: 9px; padding-left: 19px; color: var(--mu); font-size: 12px; line-height: 1.65; }
+.attack-centre-status { display: flex; align-items: flex-start; gap: 9px; margin: 20px 0; padding: 13px; border: 1px solid var(--line); border-radius: 8px; color: var(--ok); background: var(--s2); font-size: 11px; }
+.attack-centre-status svg { flex: none; }
+@media print { .theme-toggle { display: none !important; } }
