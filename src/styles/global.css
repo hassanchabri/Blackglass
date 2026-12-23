@@ -397,3 +397,5 @@ html[data-theme="light"] { color-scheme: light; }
 .payment-check { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; margin-bottom: 12px; }
 .payment-check span { color: var(--mu); font-size: 10px; overflow-wrap: anywhere; }
 .payment-check code { color: var(--tx); font: 10px var(--mono); }
+
+.legal-draft-note { padding: 12px 14px; border-left: 2px solid var(--med); color: var(--mu); background: var(--s2); font-size: 11px; line-height: 1.65; }
