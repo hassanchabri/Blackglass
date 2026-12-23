@@ -942,6 +942,10 @@ export type Database = {
         }[]
       }
       lab_create_api_key: { Args: { p_name: string }; Returns: string }
+      lab_create_webhook: {
+        Args: { p_url: string }
+        Returns: { active: boolean; created_at: string; id: string; secret: string; url: string }[]
+      }
       lab_create_invite: { Args: { p_email: string }; Returns: string }
       lab_effective_owner: { Args: { p_user: string }; Returns: string }
       lab_my_team: {
@@ -953,6 +957,10 @@ export type Database = {
           member_user_id: string
           role: string
         }[]
+      }
+      lab_reserve_osint_lookup: {
+        Args: { p_user: string }
+        Returns: { allowed: boolean; retry_after_seconds: number }[]
       }
       lab_osint_can_run: {
         Args: { p_user: string }
