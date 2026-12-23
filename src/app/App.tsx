@@ -28,7 +28,9 @@ import StartupSequence from '../components/StartupSequence';
 
 export default function App() {
   return (
-    <Routes>
+    <>
+      <StartupSequence />
+      <Routes>
       <Route path="/" element={<PublicHomePage />} />
       <Route path="/login" element={<SignInPage />} />
       <Route path="/signup" element={<SignUpPage />} />
@@ -57,6 +59,7 @@ export default function App() {
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </>
   );
 }
