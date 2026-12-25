@@ -675,3 +675,85 @@ html[data-theme="light"] { color-scheme: light; }
 .auth-workspace-scene { isolation: isolate; }
 .auth-laptop-display { z-index: 2; }
 
+
+
+/* Login scene motion: restrained cinematic movement, never alters the artwork */
+.auth-workspace-scene {
+  transform-origin: 50% 50%;
+  animation: auth-scene-camera 22s ease-in-out infinite alternate;
+}
+.auth-workspace-scene:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: .16;
+  background:
+    repeating-linear-gradient(0deg, transparent 0 5px, rgba(114, 255, 190, .08) 6px, transparent 7px),
+    radial-gradient(ellipse at 72% 24%, rgba(69, 225, 165, .18), transparent 42%);
+  mix-blend-mode: screen;
+  animation: auth-monitor-flicker 5.5s ease-in-out infinite;
+}
+.auth-workspace-scene:after {
+  z-index: 3;
+  background: linear-gradient(180deg, transparent 0%, rgba(99, 255, 183, .11) 48%, transparent 52%);
+  background-size: 100% 220%;
+  animation: auth-screen-scan 7s linear infinite;
+}
+.auth-workspace-scene .auth-laptop-display {
+  animation: laptop-screen-pulse 3.2s ease-in-out infinite, auth-laptop-flicker 8s steps(1, end) infinite;
+}
+.auth-terminal-body > p:first-child {
+  width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: auth-terminal-type 3.2s steps(58, end) .5s forwards;
+}
+.auth-terminal-body .terminal-muted,
+.auth-terminal-body .terminal-green {
+  opacity: 0;
+  animation: auth-terminal-line 0s linear 3.8s forwards;
+}
+.auth-terminal-body .terminal-green { animation-delay: 4.8s; }
+.auth-terminal .terminal-dot-green {
+  animation: auth-status-pulse 2s ease-in-out infinite;
+}
+@keyframes auth-scene-camera {
+  0% { transform: scale(1) translate3d(0, 0, 0); background-position: 48% 50%; }
+  100% { transform: scale(1.045) translate3d(-.35%, -.4%, 0); background-position: 52% 48%; }
+}
+@keyframes auth-monitor-flicker {
+  0%, 18%, 20%, 62%, 64%, 100% { opacity: .13; }
+  19%, 63% { opacity: .25; }
+  48% { opacity: .19; }
+}
+@keyframes auth-screen-scan {
+  from { background-position: 0 -120%; }
+  to { background-position: 0 120%; }
+}
+@keyframes auth-laptop-flicker {
+  0%, 92%, 94%, 100% { filter: brightness(1); }
+  93% { filter: brightness(1.22); }
+}
+@keyframes auth-terminal-type {
+  from { width: 0; }
+  to { width: 100%; }
+}
+@keyframes auth-terminal-line { to { opacity: 1; } }
+@keyframes auth-status-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(101, 184, 141, 0); }
+  50% { box-shadow: 0 0 0 5px rgba(101, 184, 141, .13), 0 0 12px rgba(101, 184, 141, .4); }
+}
+@media (max-width: 900px) {
+  .auth-workspace-scene { animation-duration: 28s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-workspace-scene, .auth-workspace-scene:before, .auth-workspace-scene:after,
+  .auth-workspace-scene .auth-laptop-display, .auth-terminal-body > p:first-child,
+  .auth-terminal-body .terminal-muted, .auth-terminal-body .terminal-green,
+  .auth-terminal .terminal-dot-green { animation: none !important; }
+  .auth-terminal-body > p:first-child { width: auto; }
+  .auth-terminal-body .terminal-muted, .auth-terminal-body .terminal-green { opacity: 1; }
+}
