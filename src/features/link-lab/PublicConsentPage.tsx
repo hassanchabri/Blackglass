@@ -6,7 +6,7 @@ import { supabase } from '../../lib/supabase';
 
 type Campaign = {
   id: string; title: string; page_title: string; page_message: string; brand_name: string;
-  accent_color: string; consent_notice: string; collect_name: boolean; collect_email: boolean;
+  accent_color: string; consent_notice: string; template_html?: string; collect_name: boolean; collect_email: boolean;
   collect_organization: boolean; collect_message: boolean; collect_browser: boolean;
   allow_location: boolean;
 };
@@ -94,6 +94,8 @@ export default function PublicConsentPage() {
       <div className="public-consent-heading"><ShieldCheck size={28} /><span>CONSENT REQUEST</span></div>
       <h1>{campaign.page_title}</h1>
       <p className="public-consent-message">{campaign.page_message}</p>
+      {campaign.template_html && <iframe className="public-consent-template" title="Imported static website preview" sandbox="" srcDoc={`<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'"></head><body>${campaign.template_html}</body></html>`} />}
+
       <div className="public-consent-notice"><strong>Before you continue</strong><p>{campaign.consent_notice}</p></div>
       <form onSubmit={submit}>
         <div className="public-consent-options">
