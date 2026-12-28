@@ -144,7 +144,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "list") {
-      const { data: campaigns, error } = await admin.from("link_lab_campaigns").select("*").eq("owner_id", ownerId).order("created_at", { ascending: false });
+      const { data: campaigns, error } = await admin.from("link_lab_campaigns").select("id,title,page_title,page_message,brand_name,accent_color,consent_notice,collect_name,collect_email,collect_organization,collect_message,collect_browser,allow_location,status,expires_at,max_visits,visit_count,created_at").eq("owner_id", ownerId).order("created_at", { ascending: false });
       if (error) return reply(500, { error: "campaign_list_failed" });
       const ids = (campaigns || []).map((c) => c.id);
       const { data: submissions, error: submissionsError } = ids.length
@@ -152,6 +152,18 @@ Deno.serve(async (req: Request) => {
         : { data: [], error: null };
       if (submissionsError) return reply(500, { error: "submission_list_failed" });
       return reply(200, { campaigns: campaigns || [], submissions: submissions || [] });
+    }
+
+    if (action === "rotate") {
+      const id = cleanText(body.id, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return reply(400, { error: "invalid_campaign_id" });
+      const token = randomToken();
+      const { data, error } = await admin.from("link_lab_campaigns")
+        .update({ token_hash: await digest(token), updated_at: new Date().toISOString() })
+        .eq("id", id).eq("owner_id", ownerId).neq("status", "revoked")
+        .select("id,title,status,expires_at,max_visits,visit_count").maybeSingle();
+      if (error || !data) return reply(404, { error: "campaign_not_found_or_revoked" });
+      return reply(200, { campaign: data, token });
     }
 
     if (action === "status") {
