@@ -197,12 +197,13 @@ export default function LiveSessionPanel({ mode, token = '', campaignId, campaig
   }
 
   async function stopSharing() {
+    const current = sessionRef.current;
     try { await send('ended'); } catch { /* end locally regardless */ }
-    await cleanup(true);
-    if (mode === 'owner') {
-      try { await invoke({ action: 'live_end', session_id: sessionRef.current?.id }); } catch { /* best effort */ }
-      setSessions(current => current.filter(item => item.id !== selectedSession));
+    if (mode === 'owner' && current) {
+      try { await invoke({ action: 'live_end', session_id: current.id }); } catch { /* best effort */ }
     }
+    await cleanup(mode === 'visitor');
+    if (mode === 'owner' && current) setSessions(items => items.filter(item => item.id !== current.id));
   }
 
   if (mode === 'visitor') return <section className="live-session-card">
