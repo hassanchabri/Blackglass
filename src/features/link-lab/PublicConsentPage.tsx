@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import type { CSSProperties, FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { CheckCircle2, LoaderCircle, MapPin, ShieldCheck, XCircle } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
@@ -53,7 +54,7 @@ export default function PublicConsentPage() {
     );
   }
 
-  async function submit(event: React.FormEvent) {
+  async function submit(event: FormEvent) {
     event.preventDefault();
     if (!campaign || !accepted) return;
     setSending(true); setError('');
@@ -88,7 +89,7 @@ export default function PublicConsentPage() {
   if (!campaign) return null;
 
   return <main className="public-consent-shell">
-    <section className="public-consent-card" style={{ '--consent-accent': campaign.accent_color } as React.CSSProperties}>
+    <section className="public-consent-card" style={{ '--consent-accent': campaign.accent_color } as CSSProperties}>
       <div className="public-consent-brand"><span>{campaign.brand_name}</span><small>SECURE INFORMATION SHARING</small></div>
       <div className="public-consent-heading"><ShieldCheck size={28} /><span>CONSENT REQUEST</span></div>
       <h1>{campaign.page_title}</h1>
