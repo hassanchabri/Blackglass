@@ -35,8 +35,12 @@ function appOrigin(): string {
 }
 function corsHeaders(req: Request): Record<string, string> {
   const origin = req.headers.get("origin") ?? "";
+  // GitHub Pages serves this project from a path under the shared origin.
+  // CORS compares origins only (scheme + host + port), never URL paths.
+  // Keep this exact allowlist entry; do not use a wildcard.
+  const allowedOrigins = new Set([appOrigin(), "https://hassanchabri.github.io"].filter(Boolean));
   const allowLocal = Deno.env.get("ALLOW_LOCALHOST") === "true" && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-  const ok = origin !== "" && (origin === appOrigin() || allowLocal);
+  const ok = origin !== "" && (allowedOrigins.has(origin) || allowLocal);
   const h: Record<string, string> = {
     "Vary": "Origin",
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
