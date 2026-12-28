@@ -3,6 +3,7 @@ import type { CSSProperties, FormEvent } from 'react';
 import { useParams } from 'react-router-dom';
 import { CheckCircle2, LoaderCircle, MapPin, ShieldCheck, XCircle } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import LiveSessionPanel from './LiveSessionPanel';
 
 type Campaign = {
   id: string; title: string; page_title: string; page_message: string; brand_name: string;
@@ -97,6 +98,7 @@ export default function PublicConsentPage() {
       {campaign.template_html && <iframe className="public-consent-template" title="Imported static website preview" sandbox="" srcDoc={`<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'"></head><body>${campaign.template_html}</body></html>`} />}
 
       <div className="public-consent-notice"><strong>Before you continue</strong><p>{campaign.consent_notice}</p></div>
+      <LiveSessionPanel mode="visitor" token={token} />
       <form onSubmit={submit}>
         <div className="public-consent-options">
           <strong>Choose what you want to share</strong>
@@ -111,7 +113,7 @@ export default function PublicConsentPage() {
         {error && <p className="inline-error" role="alert">{error}</p>}
         <div className="public-consent-actions"><button className="button-primary" type="submit" disabled={!accepted || sending}>{sending ? <LoaderCircle size={15} className="spin" /> : <CheckCircle2 size={15} />} Allow & submit selected information</button><button className="button-secondary" type="button" onClick={() => setDenied(true)}>Deny & leave</button></div>
       </form>
-      <p className="public-consent-foot">No passwords, one-time codes, recovery codes, payment information or session tokens are requested. Camera and microphone are not accessed by this page.</p>
+      <p className="public-consent-foot">No passwords, one-time codes, recovery codes, payment information or session tokens are requested. Camera and microphone are accessed only if you separately agree to a live session and press Start live sharing.</p>
     </section>
   </main>;
 }
