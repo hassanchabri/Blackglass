@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { Document, HeadingLevel, Packer, Paragraph } from "npm:docx@9.5.1";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -152,6 +153,49 @@ Deno.serve(async (req: Request) => {
         : { data: [], error: null };
       if (submissionsError) return reply(500, { error: "submission_list_failed" });
       return reply(200, { campaigns: campaigns || [], submissions: submissions || [] });
+    }
+
+    if (action === "report") {
+      const id = cleanText(body.id, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return reply(400, { error: "invalid_campaign_id" });
+      const { data: campaign, error: campaignError } = await admin.from("link_lab_campaigns")
+        .select("id,title,page_title,brand_name,created_at,expires_at,status,owner_id")
+        .eq("id", id).eq("owner_id", ownerId).maybeSingle();
+      if (campaignError || !campaign) return reply(404, { error: "campaign_not_found" });
+      const { data: rows, error: rowsError } = await admin.from("link_lab_submissions")
+        .select("visitor_name,visitor_email,organization,message,browser_info,location,consent,submitted_at")
+        .eq("campaign_id", id).order("submitted_at", { ascending: true }).limit(500);
+      if (rowsError) return reply(500, { error: "report_data_failed" });
+      const children = [
+        new Paragraph({ text: "BLACKGLASS LINK LAB", heading: HeadingLevel.TITLE }),
+        new Paragraph({ text: "Consent-based campaign report", heading: HeadingLevel.HEADING_1 }),
+        new Paragraph({ text: `Campaign: ${campaign.title}` }),
+        new Paragraph({ text: `Page: ${campaign.page_title}` }),
+        new Paragraph({ text: `Status: ${campaign.status}` }),
+        new Paragraph({ text: `Created: ${new Date(campaign.created_at).toLocaleString("en-GB")}` }),
+        new Paragraph({ text: `Generated: ${new Date().toLocaleString("en-GB")}` }),
+        new Paragraph({ text: `Consented submissions: ${(rows || []).length}` }),
+        new Paragraph({ text: "Privacy note: This report contains only information explicitly submitted after visitor consent. Denied visits are not recorded. No passwords, OTPs, recovery codes, session tokens or payment data are collected.", }),
+        new Paragraph({ text: "Visitor submissions", heading: HeadingLevel.HEADING_1 }),
+      ];
+      for (let i = 0; i < (rows || []).length; i++) {
+        const row = rows![i];
+        children.push(
+          new Paragraph({ text: `Submission ${i + 1}`, heading: HeadingLevel.HEADING_2 }),
+          new Paragraph({ text: `Name: ${row.visitor_name || "Not provided"}` }),
+          new Paragraph({ text: `Email: ${row.visitor_email || "Not provided"}` }),
+          new Paragraph({ text: `Organization: ${row.organization || "Not provided"}` }),
+          new Paragraph({ text: `Message: ${row.message || "Not provided"}` }),
+          new Paragraph({ text: `Browser/device: ${JSON.stringify(row.browser_info || {})}` }),
+          new Paragraph({ text: `Location: ${row.location ? `${row.location.latitude}, ${row.location.longitude} (±${row.location.accuracy}m)` : "Not shared"}` }),
+          new Paragraph({ text: `Consent accepted: ${row.consent?.acceptedAt || row.submitted_at}` }),
+          new Paragraph({ text: `Submitted: ${new Date(row.submitted_at).toLocaleString("en-GB")}` }),
+        );
+      }
+      if (!(rows || []).length) children.push(new Paragraph({ text: "No consented visitor submissions have been received." }));
+      const doc = new Document({ sections: [{ children }] });
+      const base64 = await Packer.toBase64(doc);
+      return reply(200, { filename: `blackglass-link-lab-${campaign.id}.docx`, base64 });
     }
 
     if (action === "rotate") {
