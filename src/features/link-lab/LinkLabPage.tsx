@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Ban, Check, Copy, ExternalLink, FileDown, Link2, LoaderCircle, Pause, Play, Plus, RefreshCw, Upload, Users } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
 
@@ -90,7 +91,7 @@ export default function LinkLabPage() {
     }
   }
 
-  async function createCampaign(event: React.FormEvent) {
+  async function createCampaign(event: FormEvent) {
     event.preventDefault();
     setSaving(true); setError(''); setNotice('');
     try {
