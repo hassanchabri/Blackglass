@@ -47,6 +47,7 @@ export default function LinkLabPage() {
   const [notice, setNotice] = useState('');
   const [freshLinks, setFreshLinks] = useState<Record<string, string>>({});
   const [selectedCampaign, setSelectedCampaign] = useState('all');
+  const [templateHtml, setTemplateHtml] = useState('');
 
   const invoke = useCallback(async (payload: Record<string, unknown>) => {
     const { data, error: invokeError } = await supabase.functions.invoke('link-lab', { body: payload });
@@ -76,16 +77,37 @@ export default function LinkLabPage() {
     [submissions, selectedCampaign],
   );
 
+  function sanitizeTemplate(source: string) {
+    const parsed = new DOMParser().parseFromString(source, 'text/html');
+    parsed.querySelectorAll('script,iframe,object,embed,form,input,button,textarea,select,option,link,meta,base,video,audio,source,svg,canvas').forEach(node => node.remove());
+    parsed.querySelectorAll('*').forEach(node => {
+      Array.from(node.attributes).forEach(attribute => {
+        const name = attribute.name.toLowerCase();
+        const value = attribute.value;
+        if (name.startsWith('on') || ['srcdoc','action','formaction','href','srcset'].includes(name)) node.removeAttribute(attribute.name);
+        if (name === 'src' && !(node.tagName === 'IMG' && /^data:image\/(png|jpeg|gif|webp);base64,/i.test(value))) node.removeAttribute(attribute.name);
+        if (name === 'style' && /(url\s*\(|expression\s*\(|javascript:|@import)/i.test(value)) node.removeAttribute(attribute.name);
+      });
+      if (node.tagName === 'STYLE') {
+        node.textContent = (node.textContent || '').replace(/@import[^;]*;?/gi, '').replace(/url\s*\([^)]*\)/gi, 'none').replace(/expression\s*\([^)]*\)/gi, 'none').slice(0, 12000);
+      }
+    });
+    return parsed.body.innerHTML.slice(0, 25000);
+  }
+
   async function importTemplate(file?: File) {
     if (!file) return;
     if (file.size > 1024 * 1024) { setError('HTML template must be smaller than 1 MB.'); return; }
     try {
       const source = await file.text();
       const parsed = new DOMParser().parseFromString(source, 'text/html');
+      const safeHtml = sanitizeTemplate(source);
+      if (safeHtml.length > 25000) { setError('The cleaned template is still too large. Use a smaller HTML file.'); return; }
       const title = parsed.querySelector('h1')?.textContent?.trim() || parsed.title || file.name.replace(/\.html?$/i, '');
       const paragraph = Array.from(parsed.querySelectorAll('p')).map(p => p.textContent?.trim()).filter(Boolean).slice(0, 4).join(' ');
+      setTemplateHtml(safeHtml);
       setForm(current => ({ ...current, pageTitle: title.slice(0, 120), pageMessage: (paragraph || parsed.body.textContent?.trim() || current.pageMessage).slice(0, 1000) }));
-      setNotice('Template text imported. Scripts, forms, external resources and executable HTML are not copied into the consent page.');
+      setNotice('Static template imported. Scripts, forms, inputs, external links and external resources are removed; the preview runs in a sandbox.');
     } catch {
       setError('This HTML file could not be read.');
     }
@@ -100,13 +122,13 @@ export default function LinkLabPage() {
         brand_name: form.brandName, accent_color: form.accentColor, consent_notice: form.consentNotice,
         collect_name: form.collectName, collect_email: form.collectEmail,
         collect_organization: form.collectOrganization, collect_message: form.collectMessage,
-        collect_browser: form.collectBrowser, allow_location: form.allowLocation,
+        collect_browser: form.collectBrowser, allow_location: form.allowLocation, template_html: templateHtml,
         expiry_days: form.expiryDays, max_visits: form.maxVisits || null,
       });
       const url = `${window.location.origin}${import.meta.env.BASE_URL}share/${data.token}`;
       setFreshLinks(current => ({ ...current, [data.campaign.id]: url }));
       setNotice('Campaign created. Copy and test its link before sharing it.');
-      setShowBuilder(false); setForm(initialForm);
+      setShowBuilder(false); setForm(initialForm); setTemplateHtml('');
       await refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Campaign could not be created.');
@@ -193,6 +215,7 @@ export default function LinkLabPage() {
         <div className="panel-card-heading"><Link2 size={20} /><div><h3>Campaign builder</h3><p>Build a page for a site, service or training campaign you own or are authorized to reproduce.</p></div></div>
         <label className="linklab-field">Internal campaign name<input required maxLength={120} value={form.title} onChange={e => setForm({...form,title:e.target.value})} placeholder="e.g. Website security awareness - December" /></label>
         <div className="linklab-import"><label className="button-secondary"><Upload size={15} /> Import authorized HTML text<input type="file" accept=".html,.htm,text/html" hidden onChange={e => void importTemplate(e.target.files?.[0])} /></label><small>Imports safe text only. Scripts, forms and external resources are discarded.</small></div>
+        {templateHtml && <div className="linklab-template-preview"><strong>Imported static website preview</strong><iframe title="Sanitized website template preview" sandbox="" srcDoc={`<!doctype html><html><head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'"></head><body>${templateHtml}</body></html>`} /></div>}
         <div className="linklab-form-grid">
           <label className="linklab-field">Page heading<input required maxLength={120} value={form.pageTitle} onChange={e => setForm({...form,pageTitle:e.target.value})} /></label>
           <label className="linklab-field">Brand name<input required maxLength={80} value={form.brandName} onChange={e => setForm({...form,brandName:e.target.value})} /></label>
