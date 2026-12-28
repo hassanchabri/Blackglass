@@ -71,3 +71,68 @@ Do not display exploit payload libraries as executable content. Any test strings
 ## Non-goals
 
 This feature is not intended to prove exploitability by compromising a target. It must not execute payloads that run code, alter or delete data, bypass authentication, extract secrets, or disrupt availability.
+
+
+## Mobile-first consent link lab (Storm-Breaker-inspired)
+
+### Product goal
+
+Provide a simple BLACKGLASS web-panel feature that lets an authenticated user create a shareable assessment/demo link directly from a phone. The user should not need Kali, Termux, a laptop, a command line, or manual hosting setup. BLACKGLASS hosts the landing page and manages link lifecycle.
+
+This is a consent-based security-awareness and browser-capability demonstration, not a covert tracking or data-capture service.
+
+### Safe user flow
+
+1. User opens **Link Lab** from the BLACKGLASS dashboard on mobile.
+2. User selects a clearly described demo template (for example: device/browser information, permission-awareness demo, or safe website-clone training simulation).
+3. BLACKGLASS creates a cryptographically random, unguessable link with an expiry, optional one-time use, and a visible purpose label.
+4. User copies or shares the link using the phone's native share sheet.
+5. The recipient sees a branded page explaining what the demo does and what information may be shared.
+6. The recipient actively chooses whether to continue and separately grants browser permissions when needed.
+7. The owner sees only the information the recipient knowingly approved, with timestamps and a clear consent record.
+8. The link can be paused, revoked, or allowed to expire from the mobile dashboard.
+
+### Allowed demo capabilities
+
+- **Device/browser summary:** collect only low-sensitivity browser and device properties needed for the demonstration, disclose them before submission, and avoid persistent fingerprinting.
+- **Location permission demo:** request the browser's standard location permission only after a clear explanation and an explicit recipient action. Do not bypass permission prompts or infer precise location from IP.
+- **Camera/microphone permission demo:** show the browser's native permission prompt only after explicit action. Prefer an on-device preview; do not record, store, stream, or upload media by default. Any future recording feature would require a separate, unmistakable consent step, visible recording state, short retention, and a delete control.
+- **Website-clone awareness simulation:** use a clearly labeled training page with dummy fields. Never collect real passwords, OTPs, recovery codes, cookies, or session tokens. Do not proxy or impersonate real login services.
+- **Link analytics:** aggregate counts such as link opened/expired/revoked; avoid hidden tracking pixels and unnecessary personal data.
+
+### Explicit exclusions
+
+Do not implement covert camera or microphone access, silent location tracking, credential harvesting, OTP capture, session-cookie/token theft, browser exploitation, MITM interception, stealth persistence, or deceptive login cloning. Do not disguise permission prompts or misrepresent what the recipient is sharing.
+
+### Security and privacy requirements
+
+- Require authentication and server-side ownership checks for link creation, viewing, revocation, and results.
+- Generate tokens with a cryptographically secure random source; store only a hash of each token.
+- Make links expire by default, support immediate revocation, and optionally enforce one-time use.
+- Apply per-user and per-IP rate limits, request-size limits, abuse reporting, and audit events.
+- Never put service-role keys, internal IDs, or secrets in generated URLs.
+- Use HTTPS only and strict origin/security headers.
+- Minimize collected fields, redact logs, set short retention, and provide deletion controls.
+- Do not expose results to anyone except the authenticated link owner.
+- Treat browser permission as separate from consent to send data to the owner; clearly explain the exact data transfer before submission.
+- Provide a clear recipient notice, privacy summary, and exit option.
+
+### Mobile-first interface requirements
+
+- One primary **Create link** action.
+- Simple template cards with plain-language descriptions.
+- Defaults that are safe: short expiry, one-time use where practical, no media recording, and no precise location unless explicitly selected.
+- A large **Copy link** action and native share action.
+- A list of active, expired, and revoked links with status and a one-tap revoke control.
+- Responsive layout suitable for a phone screen; no terminal or command-line steps.
+
+### Delivery sequence
+
+1. Build the mobile-first UI and link lifecycle using mock data.
+2. Implement secure token creation, storage, ownership, expiry, revocation, and rate limiting on staging.
+3. Add the recipient consent page and privacy notice.
+4. Add the device/browser summary demo.
+5. Add optional browser-permission demonstrations with explicit recipient actions.
+6. Add the dummy-credential training simulation without collecting submitted secrets.
+7. Test access control, token entropy, expiry, revocation, abuse limits, and data deletion.
+8. Keep production disabled until staging security review and explicit approval.
