@@ -2,7 +2,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import {
   Activity, CalendarClock, CreditCard, FileText, LayoutDashboard, History,
-  LogOut, Radar, Settings, Shield, Users, UserRound, Bug, BookOpen, Wrench, GraduationCap,
+  LogOut, Radar, Settings, Shield, Users, UserRound, Bug, BookOpen, Wrench, GraduationCap, Link,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../features/auth/AuthProvider';
@@ -22,6 +22,7 @@ const navigation = [
   { heading: 'RESOURCES', items: [
     { to: '/workspace/payload-library', label: 'Knowledge library', icon: BookOpen },
     { to: '/workspace/learning-lab', label: 'Learning lab', icon: GraduationCap },
+    { to: '/workspace/link-lab', label: 'Link Lab', icon: Link },
     { to: '/workspace/bug-bounty', label: 'Bug bounty', icon: Bug },
     { to: '/workspace/team', label: 'Team', icon: Users },
   ] },
