@@ -79,12 +79,12 @@ export default function LinkLabPage() {
 
   function sanitizeTemplate(source: string) {
     const parsed = new DOMParser().parseFromString(source, 'text/html');
-    parsed.querySelectorAll('script,iframe,object,embed,form,input,button,textarea,select,option,link,meta,base,video,audio,source,svg,canvas').forEach(node => node.remove());
+    parsed.querySelectorAll('script,iframe,object,embed,form,input,button,textarea,select,option,link,meta,base,video,audio,source,track,svg,canvas').forEach(node => node.remove());
     parsed.querySelectorAll('*').forEach(node => {
       Array.from(node.attributes).forEach(attribute => {
         const name = attribute.name.toLowerCase();
         const value = attribute.value;
-        if (name.startsWith('on') || ['srcdoc','action','formaction','href','srcset'].includes(name)) node.removeAttribute(attribute.name);
+        if (name.startsWith('on') || ['srcdoc','action','formaction','href','srcset','background','poster','data','cite','longdesc','manifest','ping','xlink:href'].includes(name)) node.removeAttribute(attribute.name);
         if (name === 'src' && !(node.tagName === 'IMG' && /^data:image\/(png|jpeg|gif|webp);base64,/i.test(value))) node.removeAttribute(attribute.name);
         if (name === 'style' && /(url\s*\(|expression\s*\(|javascript:|@import)/i.test(value)) node.removeAttribute(attribute.name);
       });
