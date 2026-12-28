@@ -167,3 +167,17 @@ Do not implement covert camera or microphone access, silent location tracking, c
 - Storage buckets must be private; signed links must expire quickly.
 - Apply export rate limits, file-size limits, and audit logging.
 - Deletion of a scan/link record must follow the documented retention policy for its report and associated data.
+
+
+### Expanded microphone and location capabilities (approved product scope)
+
+The Link Lab must include dedicated **Microphone** and **Location** demo modes; these are first-class features, not omitted features.
+
+- **Microphone permission and test:** the recipient can explicitly start a browser microphone test, see a live level meter, and stop it at any time. Audio stays on-device by default and is not uploaded.
+- **Optional microphone recording:** if enabled in a future implementation, show a separate pre-recording explanation of whether audio will be uploaded, who can access it, and the retention period. Require a separate affirmative action immediately before recording, a persistent visible recording indicator, an obvious stop control, playback/review before submission, and a delete control. No background or hidden recording, automatic streaming, or recording before consent.
+- **Location permission:** after a plain-language explanation, the recipient can choose a one-time browser geolocation request. Show the accuracy radius and timestamp and let the recipient decide whether to submit the result to the link owner.
+- **Optional live location sharing:** provide a separate, opt-in session with a visible ongoing-sharing indicator, clear duration, and a prominent **Stop sharing** control. Stop automatically at the selected expiry, when the page/session ends where feasible, or when the recipient revokes permission. Do not continue collection in the background or attempt to bypass browser/OS permission controls.
+- **Separate consent scopes:** permission to use a microphone or read location is not by itself consent to transmit or save that data. Explain the exact recipient-visible and owner-visible data, destination, retention, and deletion method before submission.
+- **Owner dashboard:** show only recipient-submitted, consented results; identify whether a result is a one-time sample or an explicitly started live-sharing session. Never imply a device is currently sharing when it is not.
+- **Defaults:** microphone recording/upload and live location sharing remain off. The recipient must deliberately enable them for each link/session; link creators cannot silently pre-authorize the recipient's device.
+- **Testing:** verify permission denial, revocation, stop controls, expiry, page closure, no-data-upload defaults, access isolation, and deletion. If the browser does not support a capability, explain that clearly rather than using a hidden workaround.
