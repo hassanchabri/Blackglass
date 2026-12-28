@@ -136,3 +136,34 @@ Do not implement covert camera or microphone access, silent location tracking, c
 6. Add the dummy-credential training simulation without collecting submitted secrets.
 7. Test access control, token entropy, expiry, revocation, abuse limits, and data deletion.
 8. Keep production disabled until staging security review and explicit approval.
+
+
+## Persistent user inputs and Word reports
+
+### User-entered information
+
+- Save the authenticated BLACKGLASS user's explicitly submitted project settings, scan configuration, target scope, labels, notes, and report preferences to their account.
+- Save recipient-provided demo responses only when the recipient is clearly told what will be saved, explicitly submits the form, and the data is necessary for the selected demonstration.
+- Do not record keystrokes, capture unsent drafts, monitor clipboard contents, or silently collect text typed into unrelated fields or websites.
+- Never collect or store real passwords, OTPs, recovery codes, API keys, session cookies, authentication tokens, payment-card details, or other secrets in Link Lab. Credential-awareness simulations must use dummy fields and discard their values without transmitting or storing them.
+- Keep records tenant-isolated with server-side ownership checks and row-level security. Provide view, edit where appropriate, export, retention, and delete controls.
+- Minimize retention of recipient data; use short default retention and show the retention period before submission.
+
+### Word report generation
+
+- Provide a **Download Word report (.docx)** action directly in the scan results and Link Lab history.
+- Generate a real Office Open XML DOCX file, not an HTML file renamed to .docx.
+- Save a report record and its generated document in private storage, linked to the owning user and relevant scan/link record.
+- Use short-lived signed download URLs after checking the authenticated user's ownership. Never make reports publicly readable.
+- Include target/scope, assessment time, selected profile, methodology, checks performed, findings, evidence (redacted), confidence, severity, impact, remediation steps, verification guidance, limitations, and an executive summary.
+- Include a clear note when a check was not performed or a result is inconclusive; never convert missing evidence into a clean bill of health.
+- Keep secrets and sensitive personal data out of report content. Redact tokens, credentials, authorization headers, and unnecessary personal information.
+- Allow the user to regenerate a report after edits and preserve a timestamp/version history.
+- Ensure mobile users can generate and download the DOCX directly without needing a laptop or external document editor.
+
+### Report privacy and access
+
+- RLS must restrict report metadata and saved inputs to their owner/team according to the app's existing membership model.
+- Storage buckets must be private; signed links must expire quickly.
+- Apply export rate limits, file-size limits, and audit logging.
+- Deletion of a scan/link record must follow the documented retention policy for its report and associated data.
