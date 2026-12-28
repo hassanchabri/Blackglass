@@ -122,6 +122,22 @@ export default function LinkLabPage() {
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not generate a new link.'); }
   }
 
+  async function exportWord(campaign: Campaign) {
+    setError(''); setNotice('');
+    try {
+      const data = await invoke({ action: 'report', id: campaign.id });
+      const binary = atob(data.base64 as string);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+      const url = URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = url; anchor.download = String(data.filename || 'blackglass-link-lab-report.docx'); anchor.click();
+      URL.revokeObjectURL(url);
+      setNotice('Word report generated and downloaded.');
+    } catch (e) { setError(e instanceof Error ? e.message : 'Word report could not be generated.'); }
+  }
+
   async function changeStatus(campaign: Campaign, status: Campaign['status']) {
     setError('');
     try {
@@ -202,7 +218,7 @@ export default function LinkLabPage() {
           <div className="linklab-campaign-list">{campaigns.map(campaign => <article className="linklab-campaign" key={campaign.id}>
             <div className="linklab-campaign-main"><div><strong>{campaign.title}</strong><span className={`campaign-status status-${campaign.status}`}>{campaign.status}</span></div><small>{campaign.page_title} · {campaign.visit_count} accepted submissions · Expires {campaign.expires_at ? new Date(campaign.expires_at).toLocaleDateString() : 'never'}</small></div>
             <div className="button-row">
-              <button className="button-primary" onClick={() => void copyLink(campaign)}><Copy size={14} /> {freshLinks[campaign.id] ? 'Copy link' : 'Generate link'}</button>
+              <button className="button-primary" onClick={() => void copyLink(campaign)}><Copy size={14} /> {freshLinks[campaign.id] ? 'Copy link' : 'Generate link'}</button><button className="button-secondary" onClick={() => void exportWord(campaign)}><FileDown size={14} /> Word report</button>
               {freshLinks[campaign.id] && <a className="button-secondary" href={freshLinks[campaign.id]} target="_blank" rel="noreferrer"><ExternalLink size={14} /> Preview</a>}
               {campaign.status === 'active' && <button className="button-secondary" onClick={() => void changeStatus(campaign,'paused')}><Pause size={14} /> Pause</button>}
               {campaign.status === 'paused' && <button className="button-secondary" onClick={() => void changeStatus(campaign,'active')}><Play size={14} /> Resume</button>}
