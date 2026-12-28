@@ -154,7 +154,7 @@ Deno.serve(async (req: Request) => {
       if (!/^[0-9a-f-]{36}$/i.test(id)) return reply(400, { error: "invalid_session_id" });
       const { data, error } = await admin.from("link_lab_live_sessions")
         .update({ status: "active", updated_at: new Date().toISOString() })
-        .eq("id", id).eq("owner_id", ownerId).eq("status", "waiting")
+        .eq("id", id).eq("owner_id", ownerId).in("status", ["waiting","active"])
         .gt("expires_at", new Date().toISOString())
         .select("id,campaign_id,room_key,expires_at").maybeSingle();
       if (error || !data) return reply(404, { error: "live_session_not_available" });
