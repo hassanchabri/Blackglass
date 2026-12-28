@@ -127,6 +127,7 @@ Deno.serve(async (req: Request) => {
         title,
         page_title: pageTitle,
         page_message: pageMessage,
+        template_html: cleanText(body.template_html, 25000),
         brand_name: cleanText(body.brand_name, 80) || "BLACKGLASS",
         accent_color: accentColor,
         consent_notice: consentNotice,
