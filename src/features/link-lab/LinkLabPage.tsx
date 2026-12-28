@@ -92,6 +92,7 @@ export default function LinkLabPage() {
         node.textContent = (node.textContent || '').replace(/@import[^;]*;?/gi, '').replace(/url\s*\([^)]*\)/gi, 'none').replace(/expression\s*\([^)]*\)/gi, 'none').slice(0, 12000);
       }
     });
+    parsed.head.querySelectorAll('style').forEach(style => parsed.body.prepend(style));
     return parsed.body.innerHTML.slice(0, 25000);
   }
 
