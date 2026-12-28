@@ -108,6 +108,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (action === "live_request") {
+      if (body?.live_consent !== true) return reply(400, { error: "explicit_live_consent_required" });
       const token = cleanText(body?.token, 128);
       if (!/^[a-f0-9]{64}$/.test(token)) return reply(404, { error: "link_unavailable" });
       const tokenHash = await digest(token);
