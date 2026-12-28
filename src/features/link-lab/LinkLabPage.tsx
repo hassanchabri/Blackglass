@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Ban, Check, Copy, ExternalLink, FileDown, Link2, LoaderCircle, Pause, Play, Plus, RefreshCw, Upload, Users } from 'lucide-react';
 import { supabase } from '../../lib/supabase';
+import LiveSessionPanel from './LiveSessionPanel';
 
 type Campaign = {
   id: string; title: string; page_title: string; page_message: string; brand_name: string;
@@ -203,6 +204,8 @@ export default function LinkLabPage() {
         <button className="button-primary" onClick={() => { setShowBuilder(v => !v); setError(''); }}><Plus size={16} /> Create campaign</button>
       </div>
 
+      <LiveSessionPanel mode="owner" />
+
       <div className="linklab-stats">
         <div className="panel-card"><span>Campaigns</span><strong>{campaigns.length}</strong></div>
         <div className="panel-card"><span>Active links</span><strong>{activeCount}</strong></div>
@@ -232,7 +235,7 @@ export default function LinkLabPage() {
           {([
             ['collectName','Name field'],['collectEmail','Email address'],['collectOrganization','Organization'],['collectMessage','Message or notes'],['collectBrowser','Basic browser/device summary'],['allowLocation','One-time GPS location'],
           ] as const).map(([key,label]) => <label key={key}><input type="checkbox" checked={form[key]} onChange={e => setForm({...form,[key]:e.target.checked})} /> {label}</label>)}
-          <p>Each optional item requires a separate visitor choice. Denying consent saves no visitor submission. Camera and microphone are not recorded or uploaded.</p>
+          <p>Each optional item requires a separate visitor choice. Denying consent saves no visitor submission. Camera and microphone are never accessed unless a visitor separately agrees to a live session and presses Start live sharing.</p>
         </div>
         <div className="button-row"><button className="button-primary" type="submit" disabled={saving}>{saving ? <LoaderCircle size={15} className="spin" /> : <Plus size={15} />} Create secure link</button><button type="button" className="button-secondary" onClick={() => setShowBuilder(false)}>Cancel</button></div>
       </form>}
