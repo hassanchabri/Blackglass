@@ -12,6 +12,7 @@ import AttackCenterPage from '../features/scanning/AttackCenterPage';
 import ScanHistoryPage from '../features/scanning/ScanHistoryPage';
 import ScanReportPage from '../features/scanning/ScanReportPage';
 import LearningLabPage from '../features/learning-lab/LearningLabPage';
+import LinkLabPage from '../features/link-lab/LinkLabPage';
 import ReconnaissancePage from '../features/reconnaissance/ReconnaissancePage';
 import ReportsPage from '../features/reports/ReportsPage';
 import SettingsPage from '../features/settings/SettingsPage';
@@ -51,6 +52,7 @@ export default function App() {
           <Route path="team" element={<TeamsPage />} />
           <Route path="payload-library" element={<PayloadLibraryPage />} />
           <Route path="learning-lab" element={<LearningLabPage />} />
+          <Route path="link-lab" element={<LinkLabPage />} />
           <Route path="bug-bounty" element={<BugBountyPage />} />
           <Route path="billing" element={<BillingPage />} />
           <Route path="account" element={<AccountPage />} />
