@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Copy, MapPin, Mic, MonitorSmartphone, Radio, ShieldCheck, Square, Video, Wifi } from 'lucide-react';
+import { Camera, MapPin, Mic, MonitorSmartphone, Radio, ShieldCheck, Square, Video, Wifi } from 'lucide-react';
 
 type LocationResult = { latitude: number; longitude: number; accuracy: number; capturedAt: string };
 
