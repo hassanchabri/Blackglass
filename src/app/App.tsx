@@ -13,6 +13,7 @@ import ScanHistoryPage from '../features/scanning/ScanHistoryPage';
 import ScanReportPage from '../features/scanning/ScanReportPage';
 import LearningLabPage from '../features/learning-lab/LearningLabPage';
 import LinkLabPage from '../features/link-lab/LinkLabPage';
+import PublicConsentPage from '../features/link-lab/PublicConsentPage';
 import ReconnaissancePage from '../features/reconnaissance/ReconnaissancePage';
 import ReportsPage from '../features/reports/ReportsPage';
 import SettingsPage from '../features/settings/SettingsPage';
@@ -39,6 +40,7 @@ export default function App() {
       <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/verify-email" element={<VerifyEmailPage />} />
       <Route path="/legal/:kind" element={<LegalPage />} />
+      <Route path="/share/:token" element={<PublicConsentPage />} />
       <Route element={<ProtectedRoute />}>
         <Route path="/workspace" element={<AppShell />}>
           <Route index element={<DashboardPage />} />

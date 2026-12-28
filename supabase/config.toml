@@ -26,3 +26,6 @@ verify_jwt = true
 
 [functions.paystack-webhook]
 verify_jwt = false
+
+[functions.link-lab]
+verify_jwt = false
