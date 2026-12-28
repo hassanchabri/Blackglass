@@ -51,7 +51,7 @@ Deno.serve(async (req: Request) => {
       if (!/^[a-f0-9]{64}$/.test(token)) return reply(404, { error: "link_not_found" });
       const tokenHash = await digest(token);
       const { data, error } = await admin.from("link_lab_campaigns")
-        .select("id,title,page_title,page_message,brand_name,accent_color,consent_notice,collect_name,collect_email,collect_organization,collect_message,collect_browser,allow_location,status,expires_at,max_visits,visit_count")
+        .select("id,title,page_title,page_message,brand_name,accent_color,consent_notice,template_html,collect_name,collect_email,collect_organization,collect_message,collect_browser,allow_location,status,expires_at,max_visits,visit_count")
         .eq("token_hash", tokenHash).maybeSingle();
       if (error || !data || data.status !== "active" || (data.expires_at && new Date(data.expires_at).getTime() <= Date.now()) || (data.max_visits && data.visit_count >= data.max_visits)) {
         return reply(404, { error: "link_unavailable" });
