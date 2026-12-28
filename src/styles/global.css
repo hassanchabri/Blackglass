@@ -867,3 +867,9 @@ html[data-theme="light"] { color-scheme: light; }
   .public-consent-actions { grid-template-columns:1fr; }
 }
 @media(max-width:420px) { .linklab-stats { grid-template-columns:1fr; } }
+
+
+.linklab-template-preview { display:grid; gap:.55rem; min-width:0; padding:.8rem; border:1px solid var(--border,rgba(148,163,184,.2)); border-radius:12px; }
+.linklab-template-preview > strong { font-size:.82rem; }
+.linklab-template-preview iframe,.public-consent-template { display:block; width:100%; min-height:240px; height:360px; border:1px solid var(--border,rgba(148,163,184,.2)); border-radius:9px; background:#fff; }
+.public-consent-template { height:clamp(240px,55vh,520px); background:#fff; }
