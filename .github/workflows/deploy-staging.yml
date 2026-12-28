@@ -2,6 +2,9 @@ name: Deploy BLACKGLASS staging
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - architecture/react-typescript-foundation
 
 permissions:
   contents: read
