@@ -107,10 +107,70 @@ Deno.serve(async (req: Request) => {
       return reply(200, { submitted: true, receipt: submissionId });
     }
 
+    if (action === "live_request") {
+      const token = cleanText(body?.token, 128);
+      if (!/^[a-f0-9]{64}$/.test(token)) return reply(404, { error: "link_unavailable" });
+      const tokenHash = await digest(token);
+      const { data: campaign, error } = await admin.from("link_lab_campaigns")
+        .select("id,owner_id,status,expires_at").eq("token_hash", tokenHash).maybeSingle();
+      if (error || !campaign || campaign.status !== "active" || (campaign.expires_at && new Date(campaign.expires_at).getTime() <= Date.now())) {
+        return reply(404, { error: "link_unavailable" });
+      }
+      const roomKey = randomToken();
+      const { data: session, error: createError } = await admin.from("link_lab_live_sessions")
+        .insert({ campaign_id: campaign.id, owner_id: campaign.owner_id, room_key: roomKey,
+          expires_at: new Date(Date.now() + 30 * 60 * 1000).toISOString() })
+        .select("id,created_at,expires_at").single();
+      if (createError || !session) return reply(503, { error: "live_session_unavailable" });
+      return reply(200, { session_id: session.id, room_key: roomKey, expires_at: session.expires_at });
+    }
+
+    if (action === "live_end" && body?.role === "visitor") {
+      const sessionId = cleanText(body?.session_id, 64);
+      const roomKey = cleanText(body?.room_key, 128);
+      if (!/^[0-9a-f-]{36}$/i.test(sessionId) || !/^[a-f0-9]{64}$/.test(roomKey)) return reply(404, { error: "session_not_found" });
+      const { data, error } = await admin.from("link_lab_live_sessions").update({ status: "ended", updated_at: new Date().toISOString() })
+        .eq("id", sessionId).eq("room_key", roomKey).in("status", ["waiting","active"]).select("id").maybeSingle();
+      if (error || !data) return reply(404, { error: "session_not_found" });
+      return reply(200, { ended: true });
+    }
+
     if (!ownerClient || !bearer) return reply(401, { error: "authentication_required" });
     const { data: userData, error: authError } = await ownerClient.auth.getUser(bearer);
     const ownerId = userData?.user?.id;
     if (authError || !ownerId) return reply(401, { error: "invalid_session" });
+
+    if (action === "live_list") {
+      const { data, error } = await admin.from("link_lab_live_sessions")
+        .select("id,campaign_id,status,created_at,expires_at,room_key")
+        .eq("owner_id", ownerId).in("status", ["waiting","active"])
+        .gt("expires_at", new Date().toISOString()).order("created_at", { ascending: false }).limit(30);
+      if (error) return reply(500, { error: "live_session_list_failed" });
+      return reply(200, { sessions: data || [] });
+    }
+
+    if (action === "live_join") {
+      const id = cleanText(body?.session_id, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return reply(400, { error: "invalid_session_id" });
+      const { data, error } = await admin.from("link_lab_live_sessions")
+        .update({ status: "active", updated_at: new Date().toISOString() })
+        .eq("id", id).eq("owner_id", ownerId).in("status", ["waiting","active"])
+        .gt("expires_at", new Date().toISOString())
+        .select("id,campaign_id,room_key,expires_at").maybeSingle();
+      if (error || !data) return reply(404, { error: "live_session_not_available" });
+      return reply(200, { session: data });
+    }
+
+    if (action === "live_end") {
+      const id = cleanText(body?.session_id, 64);
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return reply(400, { error: "invalid_session_id" });
+      const { data, error } = await admin.from("link_lab_live_sessions")
+        .update({ status: "ended", updated_at: new Date().toISOString() })
+        .eq("id", id).eq("owner_id", ownerId).in("status", ["waiting","active"])
+        .select("id").maybeSingle();
+      if (error || !data) return reply(404, { error: "session_not_found" });
+      return reply(200, { ended: true });
+    }
 
     if (action === "create") {
       const token = randomToken();
