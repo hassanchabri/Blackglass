@@ -109,6 +109,8 @@ export default function LiveSessionPanel({ mode, token = '', campaignId, campaig
       const room = supabase.channel(`blackglass-live-${data.session_id}-${data.room_key}`, { config: { broadcast: { self: false } } });
       channel.current = room;
       room.on('broadcast', { event: 'ready' }, async () => {
+        if (helloTimer.current !== null) window.clearInterval(helloTimer.current);
+        helloTimer.current = null;
         if (stopped.current || pc.localDescription) return;
         const offer = await pc.createOffer();
         await pc.setLocalDescription(offer);
@@ -137,7 +139,7 @@ export default function LiveSessionPanel({ mode, token = '', campaignId, campaig
       setActive(true);
       setStatus('Camera and microphone are on. Waiting for the link owner to join…');
     } catch (e) {
-      await cleanup(false);
+      await cleanup(true);
       setError(e instanceof Error ? e.message : 'Could not start live sharing.');
       setStatus('');
     } finally { setBusy(false); }
