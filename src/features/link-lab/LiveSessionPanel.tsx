@@ -93,7 +93,7 @@ export default function LiveSessionPanel({ mode, token = '', campaignId, campaig
     stopped.current = false;
     try {
       if (!navigator.mediaDevices?.getUserMedia) throw new Error('Camera and microphone sharing requires HTTPS and a supported browser.');
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: true });
       localStream.current = stream;
       if (localVideo.current) localVideo.current.srcObject = stream;
       const data = await invoke({ action: 'live_request', token });
@@ -104,7 +104,8 @@ export default function LiveSessionPanel({ mode, token = '', campaignId, campaig
       pc.onicecandidate = event => { if (event.candidate) void send('ice', { candidate: event.candidate.toJSON() }); };
       pc.onconnectionstatechange = () => {
         if (pc.connectionState === 'connected') setStatus('Live connection active. The link owner can see and hear you.');
-        if (['failed','disconnected','closed'].includes(pc.connectionState)) setStatus('Connection interrupted. You can stop sharing at any time.');
+        if (pc.connectionState === 'failed') { setStatus('Connection failed. Camera and microphone are being stopped.'); void cleanup(true); }
+        else if (['disconnected','closed'].includes(pc.connectionState)) setStatus('Connection interrupted. You can stop sharing at any time.');
       };
       const room = supabase.channel(`blackglass-live-${data.session_id}-${data.room_key}`, { config: { broadcast: { self: false } } });
       channel.current = room;
