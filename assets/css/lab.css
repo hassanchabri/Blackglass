@@ -209,3 +209,20 @@ details.fdetail summary{cursor:pointer;color:var(--info);font-size:13.5px;margin
   .brand-print-head img{height:34px;max-width:160px;object-fit:contain}
   .brand-print-head b{font-size:17px;color:#111}
 }
+
+
+/* Signed-in membership upgrade */
+.upgrade-heading { max-width: 680px; margin: 28px 0 22px; }
+.upgrade-heading h2 { margin-top: 9px; font: 600 clamp(24px, 3vw, 34px)/1.15 var(--f1); letter-spacing: -.025em; }
+.upgrade-heading p { margin-top: 10px; color: var(--mu); font-size: 12px; line-height: 1.7; }
+.upgrade-plan-grid { align-items: stretch; }
+.upgrade-plan { position: relative; min-height: 340px; border: 1px solid var(--line); border-radius: 13px; }
+.upgrade-plan-featured { border-color: var(--info); box-shadow: 0 0 0 1px color-mix(in srgb, var(--info) 24%, transparent); }
+.upgrade-recommended { align-self: flex-start; padding: 5px 8px; border-radius: 999px; color: var(--info); background: color-mix(in srgb, var(--info) 12%, var(--s1)); font: 700 9px var(--mono); letter-spacing: .07em; }
+.upgrade-tagline { min-height: 34px; }
+.upgrade-value { padding: 11px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font: 600 16px var(--f1); color: var(--tx); }
+.upgrade-plan ul { margin-top: 3px; }
+.upgrade-plan li { font-size: 12px; }
+.upgrade-plan .upgrade-primary, .upgrade-plan .upgrade-secondary { width: 100%; justify-content: center; }
+.upgrade-plan .upgrade-secondary { margin-top: auto; }
+@media (max-width: 560px) { .upgrade-plan { min-height: 0; } .upgrade-tagline { min-height: 0; } }
