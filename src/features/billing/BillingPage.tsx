@@ -102,13 +102,27 @@ export default function BillingPage() {
         {entitlement?.cancel_at_period_end && entitlement.is_recurring && <p className="billing-cancel-note">Renewal has been stopped with Paystack. Access remains available until the current period ends; choose a plan again if you want to continue.</p>}
         {entitlement?.cancel_at_period_end && !entitlement.is_recurring && <button className="secondary-button" disabled={!!busy} onClick={() => void subscription('resume')}>Resume plan</button>}
       </div>
-      <div className="section-heading subheading"><div><span className="eyebrow">AVAILABLE</span><h2>Choose a plan or credit pack</h2></div></div>
-      <div className="billing-plan-grid">
-        {plans.map(plan => <article className="surface billing-plan" key={plan.id}>
-          <span className="eyebrow">{plan.kind === 'lab_credits' ? 'CREDIT PACK' : 'SUBSCRIPTION'}</span><h3>{plan.name}</h3>{plan.name.trim().toLowerCase() === 'pro' ? <strong>Premium access</strong> : <strong>{money(plan.price_kobo, plan.currency)}</strong>}<p>{plan.tagline}</p>
-          <ul>{(Array.isArray(plan.features) ? plan.features : []).map((feature: unknown, i: number) => <li key={i}><CheckCircle2 size={13} />{String(feature)}</li>)}</ul>
-          <button className="submit-button" disabled={!!busy || plan.price_kobo <= 0} onClick={() => void checkout(plan.id)}>{busy === plan.id ? 'Opening checkout…' : 'Continue to checkout'}</button>
-        </article>)}
+      <div className="upgrade-heading">
+        <span className="eyebrow">BLACKGLASS MEMBERSHIP</span>
+        <h2>Choose the workspace that fits your work.</h2>
+        <p>Unlock more room for your security workflow. Compare the available access levels below.</p>
+      </div>
+      <div className="billing-plan-grid upgrade-plan-grid">
+        {plans.map(plan => {
+          const isPro = plan.name.trim().toLowerCase() === 'pro';
+          const isCurrent = entitlement?.plan_id?.toLowerCase() === plan.id.toLowerCase() || entitlement?.plan_id?.toLowerCase() === plan.name.toLowerCase();
+          return <article className={`surface billing-plan upgrade-plan ${plan.highlighted || isPro ? 'upgrade-plan-featured' : ''}`} key={plan.id}>
+            {(plan.highlighted || isPro) && <span className="upgrade-recommended">RECOMMENDED</span>}
+            <span className="eyebrow">{plan.kind === 'lab_credits' ? 'CREDIT PACK' : 'WORKSPACE PLAN'}</span>
+            <h3>{plan.name}</h3>
+            <p className="upgrade-tagline">{plan.tagline || 'A focused set of tools for your security workflow.'}</p>
+            <div className="upgrade-value">{isPro ? 'Premium access' : plan.kind === 'lab_credits' ? 'Add lab credits' : 'Workspace access'}</div>
+            <ul>{(Array.isArray(plan.features) ? plan.features : []).map((feature: unknown, i: number) => <li key={i}><CheckCircle2 size={14} />{String(feature)}</li>)}</ul>
+            <button className={isPro ? 'submit-button upgrade-primary' : 'secondary-button upgrade-secondary'} disabled={!!busy || plan.price_kobo <= 0 || isCurrent} onClick={() => void checkout(plan.id)}>
+              {isCurrent ? 'Current plan' : busy === plan.id ? 'Preparing upgrade…' : isPro ? 'Upgrade to Pro' : 'Choose plan'}
+            </button>
+          </article>;
+        })}
         {!loading && plans.length === 0 && <p className="activity-empty">No active plans are available.</p>}
       </div>
       <div className="section-heading subheading"><div><span className="eyebrow">PAYMENTS</span><h2>Recent transactions</h2></div></div>
