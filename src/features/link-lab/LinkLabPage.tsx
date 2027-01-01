@@ -127,7 +127,7 @@ export default function LinkLabPage() {
         collect_browser: form.collectBrowser, allow_location: form.allowLocation, template_html: templateHtml,
         expiry_days: form.expiryDays, max_visits: form.maxVisits || null,
       });
-      const url = `${window.location.origin}${import.meta.env.BASE_URL}share/${data.token}`;
+      const url = `${window.location.origin}${import.meta.env.BASE_URL}#share/${data.token}`;
       setFreshLinks(current => ({ ...current, [data.campaign.id]: url }));
       setNotice('Campaign created. Copy and test its link before sharing it.');
       setShowBuilder(false); setForm(initialForm); setTemplateHtml('');
@@ -141,7 +141,7 @@ export default function LinkLabPage() {
     setError(''); setNotice('');
     try {
       const data = await invoke({ action: 'rotate', id: campaign.id });
-      const url = `${window.location.origin}${import.meta.env.BASE_URL}share/${data.token}`;
+      const url = `${window.location.origin}${import.meta.env.BASE_URL}#share/${data.token}`;
       setFreshLinks(current => ({ ...current, [campaign.id]: url }));
       setNotice('A new link was generated. The previous link is now invalid.');
     } catch (e) { setError(e instanceof Error ? e.message : 'Could not generate a new link.'); }
