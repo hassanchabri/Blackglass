@@ -105,7 +105,7 @@ export default function BillingPage() {
       <div className="section-heading subheading"><div><span className="eyebrow">AVAILABLE</span><h2>Choose a plan or credit pack</h2></div></div>
       <div className="billing-plan-grid">
         {plans.map(plan => <article className="surface billing-plan" key={plan.id}>
-          <span className="eyebrow">{plan.kind === 'lab_credits' ? 'CREDIT PACK' : 'SUBSCRIPTION'}</span><h3>{plan.name}</h3><strong>{money(plan.price_kobo, plan.currency)}</strong><p>{plan.tagline}</p>
+          <span className="eyebrow">{plan.kind === 'lab_credits' ? 'CREDIT PACK' : 'SUBSCRIPTION'}</span><h3>{plan.name}</h3>{plan.name.trim().toLowerCase() === 'pro' ? <strong>Premium access</strong> : <strong>{money(plan.price_kobo, plan.currency)}</strong>}<p>{plan.tagline}</p>
           <ul>{(Array.isArray(plan.features) ? plan.features : []).map((feature: unknown, i: number) => <li key={i}><CheckCircle2 size={13} />{String(feature)}</li>)}</ul>
           <button className="submit-button" disabled={!!busy || plan.price_kobo <= 0} onClick={() => void checkout(plan.id)}>{busy === plan.id ? 'Opening checkout…' : 'Continue to checkout'}</button>
         </article>)}
